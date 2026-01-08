@@ -1,33 +1,36 @@
-import React from "react"
+import React from "react";
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-} from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { Feather } from "@expo/vector-icons"
-import { StatCard } from "@/components/dashboard/stat-card"
-import { ProgressBar } from "@/components/dashboard/progress-bar"
-import { QuickAction } from "@/components/dashboard/quick-action"
+} from "react-native";
+import { useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 
+// Ensure these components exist in your @/components/dashboard/ folder
+import { StatCard } from "@/components/dashboard/stat-card";
+import { ProgressBar } from "@/components/dashboard/progress-bar";
+import { QuickAction } from "@/components/dashboard/quick-action";
 
 export default function DashboardScreen() {
-  const navigation = useNavigation()
+  const router = useRouter();
 
   return (
-
-    <ScrollView contentContainerStyle={styles.container}>
-      {/* Header */}
-      <View>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Header Section */}
+      <View style={styles.header}>
         <Text style={styles.title}>Welcome back, John!</Text>
         <Text style={styles.subtitle}>
           Here's what's happening today.
         </Text>
       </View>
 
-      {/* Profile Completion */}
+      {/* Profile Completion Card */}
       <View style={styles.profileCard}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Profile Completion</Text>
@@ -42,7 +45,7 @@ export default function DashboardScreen() {
 
         <TouchableOpacity
           style={styles.primaryButton}
-          onPress={() => navigation.navigate("EditProfile" as never)}
+          onPress={() => router.push("/profile")}
         >
           <Text style={styles.primaryButtonText}>
             Complete Profile
@@ -51,7 +54,7 @@ export default function DashboardScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Stats */}
+      {/* Stats Grid */}
       <View style={styles.statsGrid}>
         <StatCard
           title="Active Jobs"
@@ -82,19 +85,34 @@ export default function DashboardScreen() {
       {/* Quick Actions */}
       <Text style={styles.sectionTitle}>Quick Actions</Text>
       <View style={styles.quickGrid}>
-        <QuickAction title="Browse" icon="search" route="Jobs" />
-        <QuickAction title="Verify" icon="upload" route="Proofs" />
-        <QuickAction title="Portfolio" icon="plus-circle" route="Portfolio" />
-        <QuickAction title="Chat" icon="message-square" route="Messages" />
+        <QuickAction
+          title="Earnings"
+          icon="dollar-sign"
+          route="/(worker-tabs)/earnings"
+        />
+        <QuickAction
+          title="Profile"
+          icon="user"
+          route="/(worker-tabs)/profile"
+        />
+        {/* Reusing profile for settings as placeholder */}
+        <QuickAction
+          title="Settings"
+          icon="settings"
+          route="/(worker-tabs)/profile"
+        />
+        <QuickAction
+          title="Home"
+          icon="home"
+          route="/(worker-tabs)"
+        />
       </View>
 
       {/* Recent Messages */}
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Recent Messages</Text>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Messages" as never)}
-          >
+          <TouchableOpacity onPress={() => console.log("View all messages")}>
             <Text style={styles.link}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -112,34 +130,20 @@ export default function DashboardScreen() {
             time: "1h ago",
             unread: false,
           },
-          {
-            name: "Emily Chen",
-            message: "Project completed successfully",
-            time: "3h ago",
-            unread: false,
-          },
         ].map((item, i) => (
           <View key={i} style={styles.messageRow}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {item.name[0]}
-              </Text>
+              <Text style={styles.avatarText}>{item.name[0]}</Text>
             </View>
-
             <View style={{ flex: 1 }}>
               <View style={styles.rowBetween}>
-                <Text style={styles.messageName}>
-                  {item.name}
-                </Text>
-                <Text style={styles.timeText}>
-                  {item.time}
-                </Text>
+                <Text style={styles.messageName}>{item.name}</Text>
+                <Text style={styles.timeText}>{item.time}</Text>
               </View>
-              <Text style={styles.mutedText}>
+              <Text style={styles.mutedText} numberOfLines={1}>
                 {item.message}
               </Text>
             </View>
-
             {item.unread && <View style={styles.unreadDot} />}
           </View>
         ))}
@@ -149,9 +153,7 @@ export default function DashboardScreen() {
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Client Invites</Text>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Proposals" as never)}
-          >
+          <TouchableOpacity onPress={() => router.push("/earnings")}>
             <Text style={styles.link}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -163,40 +165,20 @@ export default function DashboardScreen() {
             budget: "$200-$350",
             expires: "2 days",
           },
-          {
-            title: "Electrical Work",
-            client: "Home Services",
-            budget: "$150-$300",
-            expires: "5 days",
-          },
         ].map((item, i) => (
           <View key={i} style={styles.inviteCard}>
             <View style={styles.rowBetween}>
               <View>
-                <Text style={styles.messageName}>
-                  {item.title}
-                </Text>
-                <Text style={styles.mutedText}>
-                  {item.client}
-                </Text>
+                <Text style={styles.messageName}>{item.title}</Text>
+                <Text style={styles.mutedText}>{item.client}</Text>
               </View>
-              <Text style={styles.primaryText}>
-                {item.budget}
-              </Text>
+              <Text style={styles.primaryText}>{item.budget}</Text>
             </View>
-
             <View style={styles.rowBetween}>
               <View style={styles.expiryRow}>
-                <Feather
-                  name="clock"
-                  size={12}
-                  color="#6b7280"
-                />
-                <Text style={styles.timeText}>
-                  Expires in {item.expires}
-                </Text>
+                <Feather name="clock" size={12} color="#6b7280" />
+                <Text style={styles.timeText}>Expires in {item.expires}</Text>
               </View>
-
               <TouchableOpacity style={styles.applyButton}>
                 <Text style={styles.applyText}>Apply</Text>
               </TouchableOpacity>
@@ -205,131 +187,156 @@ export default function DashboardScreen() {
         ))}
       </View>
     </ScrollView>
-  )
+  );
 }
+
 const styles = StyleSheet.create({
   container: {
     padding: 16,
     gap: 20,
+    backgroundColor: "#fff",
+    paddingBottom: 40
+  },
+  header: {
+    marginBottom: 4
   },
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "700",
+    color: "#1f2937"
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#6b7280",
+    marginTop: 4
   },
   profileCard: {
     backgroundColor: "#eef2ff",
-    borderRadius: 14,
-    padding: 14,
-    gap: 10,
+    borderRadius: 16,
+    padding: 16,
+    gap: 12
   },
   card: {
     backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 14,
-    gap: 12,
-    elevation: 2,
+    borderRadius: 16,
+    padding: 16,
+    gap: 16,
+    borderWidth: 1,
+    borderColor: "#f1f5f9",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2
   },
   cardTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
+    color: "#374151"
   },
   primaryText: {
-    color: "#4f46e5",
-    fontWeight: "700",
+    color: "#2563eb",
+    fontWeight: "700"
   },
   mutedText: {
-    fontSize: 12,
-    color: "#6b7280",
+    fontSize: 13,
+    color: "#6b7280"
   },
   primaryButton: {
-    backgroundColor: "#4f46e5",
-    padding: 10,
-    borderRadius: 8,
+    backgroundColor: "#2563eb",
+    padding: 12,
+    borderRadius: 10,
     flexDirection: "row",
     justifyContent: "center",
-    gap: 6,
+    alignItems: "center",
+    gap: 8,
+    marginTop: 4
   },
   primaryButtonText: {
     color: "#fff",
     fontWeight: "600",
+    fontSize: 14
   },
   statsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
+    gap: 12
   },
   sectionTitle: {
-    fontWeight: "600",
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1f2937"
   },
   quickGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
+    gap: 8
   },
   rowBetween: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "center"
   },
   messageRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: 12,
     alignItems: "center",
+    paddingVertical: 4
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#e0e7ff",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#dbeafe",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "center"
   },
   avatarText: {
     fontWeight: "700",
-    color: "#4f46e5",
+    color: "#2563eb"
   },
   messageName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
+    color: "#111827"
   },
   timeText: {
-    fontSize: 10,
-    color: "#9ca3af",
+    fontSize: 11,
+    color: "#9ca3af"
   },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#4f46e5",
+    backgroundColor: "#2563eb"
   },
   link: {
-    fontSize: 12,
-    color: "#4f46e5",
-    fontWeight: "600",
+    fontSize: 13,
+    color: "#2563eb",
+    fontWeight: "600"
   },
   inviteCard: {
-    backgroundColor: "#f9fafb",
-    padding: 12,
-    borderRadius: 10,
-    gap: 10,
+    backgroundColor: "#f8fafc",
+    padding: 14,
+    borderRadius: 12,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: "#f1f5f9"
   },
   expiryRow: {
     flexDirection: "row",
-    gap: 4,
-    alignItems: "center",
+    gap: 6,
+    alignItems: "center"
   },
   applyButton: {
-    backgroundColor: "#4f46e5",
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 6,
+    backgroundColor: "#2563eb",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8
   },
   applyText: {
     color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "600"
   },
-})
+});

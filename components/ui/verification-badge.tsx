@@ -1,52 +1,40 @@
-// components/ui/verification-badge.tsx
-import React from "react";
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { ShieldCheck } from 'lucide-react-native';
 
-type VerificationStatus = "verified" | "pending" | "rejected";
-
-interface Props {
-  status: VerificationStatus | string;
-  size?: "sm" | "md" | "lg";
+interface VerificationBadgeProps {
+  status?: string;
+  size?: 'sm' | 'md' | 'lg';
 }
 
-export const VerificationBadge: React.FC<Props> = ({ status, size = "sm" }) => {
-  let bgColor = "";
-  let textColor = "";
-  let label = "";
+export const VerificationBadge = ({ status, size = 'md' }: VerificationBadgeProps) => {
+  if (status !== 'verified') return null;
 
-  switch (status) {
-    case "verified":
-      bgColor = "bg-green-100";
-      textColor = "text-green-800";
-      label = "Verified";
-      break;
-    case "pending":
-      bgColor = "bg-yellow-100";
-      textColor = "text-yellow-800";
-      label = "Pending";
-      break;
-    case "rejected":
-      bgColor = "bg-red-100";
-      textColor = "text-red-800";
-      label = "Rejected";
-      break;
-    default:
-      bgColor = "bg-gray-100";
-      textColor = "text-gray-700";
-      label = status;
-      break;
-  }
-
-  const sizeClasses = {
-    sm: "px-2 py-0.5 text-xs",
-    md: "px-2.5 py-1 text-sm",
-    lg: "px-3 py-1.5 text-base",
-  };
+  const iconSize = size === 'sm' ? 12 : size === 'lg' ? 18 : 14;
 
   return (
-    <span
-      className={`${bgColor} ${textColor} ${sizeClasses[size]} font-medium rounded-full`}
-    >
-      {label}
-    </span>
+    <View style={styles.container}>
+      <ShieldCheck size={iconSize} color="#2563eb" fill="#dbeafe" />
+      <Text style={[styles.text, styles[size]]}>Verified</Text>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#dbeafe',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 12,
+    gap: 4,
+  },
+  text: {
+    color: '#2563eb',
+    fontWeight: '600',
+  },
+  sm: { fontSize: 10 },
+  md: { fontSize: 12 },
+  lg: { fontSize: 14 },
+});
