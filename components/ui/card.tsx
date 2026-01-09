@@ -42,6 +42,7 @@ import { View, Text, StyleSheet, ViewStyle, TextStyle } from "react-native";
 interface CardProps {
   children: React.ReactNode;
   style?: ViewStyle;
+  className?: string;
 }
 
 interface CardTextProps {

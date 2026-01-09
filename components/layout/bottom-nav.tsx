@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter, useSegments } from "expo-router";
 
 // Routes now match your file names exactly
-type WorkerTabsRoutes = "index" | "earnings" | "profile";
+type WorkerTabsRoutes = "index" | "search" | "jobs" | "profile";
 
 type NavItem = {
   route: WorkerTabsRoutes;
@@ -14,7 +14,8 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { route: "index", label: "Home", icon: "home" },
-  { route: "earnings", label: "Earnings", icon: "dollar-sign" },
+  { route: "search", label: "Search", icon: "search" },
+  { route: "jobs", label: "Jobs", icon: "briefcase" },
   { route: "profile", label: "Profile", icon: "user" },
 ];
 

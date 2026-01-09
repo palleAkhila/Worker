@@ -21,7 +21,8 @@ export default function WorkerTabsLayout() {
           {/* name="index" matches index.tsx (Home) */}
           <Tabs.Screen name="index" options={{ title: "Home" }} />
           {/* name="earnings" matches earnings.tsx */}
-          <Tabs.Screen name="earnings" options={{ title: "Earnings" }} />
+          <Tabs.Screen name="search" options={{ title: "Search" }} />
+           <Tabs.Screen name="jobs" options={{ title: "Jobs" }} />
           {/* name="profile" matches profile.tsx */}
           <Tabs.Screen name="profile" options={{ title: "Profile" }} />
         </Tabs>

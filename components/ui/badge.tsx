@@ -5,6 +5,7 @@ import { View, Text, StyleSheet } from "react-native"
 interface BadgeProps {
   children: React.ReactNode
   color?: string
+  className?: string
 }
 
 export const Badge: React.FC<BadgeProps> = ({ children, color }) => {

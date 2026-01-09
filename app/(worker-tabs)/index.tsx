@@ -85,26 +85,36 @@ export default function DashboardScreen() {
       {/* Quick Actions */}
       <Text style={styles.sectionTitle}>Quick Actions</Text>
       <View style={styles.quickGrid}>
-        <QuickAction
+        {/* <QuickAction
           title="Earnings"
           icon="dollar-sign"
           route="/(worker-tabs)/earnings"
+        /> */}
+        <QuickAction
+          title="Browse"
+          icon="search"
+          route="/(worker-tabs)/browse"
         />
         <QuickAction
-          title="Profile"
-          icon="user"
-          route="/(worker-tabs)/profile"
+          title="Verify"
+          icon="upload"
+          route="/(worker-tabs)/verify"
         />
         {/* Reusing profile for settings as placeholder */}
-        <QuickAction
+        {/* <QuickAction
           title="Settings"
           icon="settings"
           route="/(worker-tabs)/profile"
+        /> */}
+         <QuickAction
+          title="Portofolio"
+          icon="plus-circle"
+          route="/(worker-tabs)/portofolio"
         />
         <QuickAction
-          title="Home"
-          icon="home"
-          route="/(worker-tabs)"
+          title="Chat"
+          icon="message-square"
+          route="/(worker-tabs)/message"
         />
       </View>
 
