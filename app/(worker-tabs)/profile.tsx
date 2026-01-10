@@ -52,6 +52,33 @@ const allLanguages = [
 ].sort();
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const reviewsData = [
+  {
+    id: 1,
+    user: "Anjali Sharma",
+    rating: 5,
+    comment: "Very professional and fixed the issue quickly. Highly recommended!",
+    date: "2 days ago",
+    verified: true,
+  },
+  {
+    id: 2,
+    user: "Rahul Verma",
+    rating: 4,
+    comment: "Good work, arrived on time. Pricing was fair.",
+    date: "1 week ago",
+    verified: true,
+  },
+  {
+    id: 3,
+    user: "Sneha Patel",
+    rating: 5,
+    comment: "Excellent service. Clean work and explained everything clearly.",
+    date: "3 weeks ago",
+    verified: false,
+  },
+];
+
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(true);
@@ -196,6 +223,7 @@ export default function ProfilePage() {
               <TabButton value="profile" label="Profile" icon={User} />
               <TabButton value="verification" label="Verification" icon={Shield} />
               <TabButton value="portfolio" label="Portfolio" icon={Briefcase} />
+              <TabButton value="reviews" label="Reviews" icon={Star} />
             </ScrollView>
           </View>
 
@@ -288,10 +316,48 @@ export default function ProfilePage() {
                 {/* 5. Availability */}
                 <View style={styles.card}>
                   <Text style={styles.sectionHeader}>Availability</Text>
-                  <View style={styles.availStatusBox}>
-                    <View style={styles.row}><View style={styles.greenDot} /><Text style={styles.availText}>Available</Text></View>
-                    <Switch value={profileData.isAvailable} onValueChange={(v) => setProfileData({ ...profileData, isAvailable: v })} trackColor={{ true: '#2563eb' }} />
+                  <View
+                    style={[
+                      styles.availStatusBox,
+                      profileData.isAvailable
+                        ? styles.availBoxAvailable
+                        : styles.availBoxBusy,
+                    ]}
+                  >
+                    <View style={styles.row}>
+                      <View
+                        style={[
+                          styles.statusDot,
+                          profileData.isAvailable
+                            ? styles.dotAvailable
+                            : styles.dotBusy,
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.availText,
+                          profileData.isAvailable
+                            ? styles.textAvailable
+                            : styles.textBusy,
+                        ]}
+                      >
+                        {profileData.isAvailable ? "Available" : "Busy"}
+                      </Text>
+                    </View>
+
+                    <Switch
+                      value={profileData.isAvailable}
+                      onValueChange={(v) =>
+                        setProfileData({ ...profileData, isAvailable: v })
+                      }
+                      trackColor={{
+                        true: "#22c55e",
+                        false: "#ef4444",
+                      }}
+                      thumbColor="#fff"
+                    />
                   </View>
+
                   <Text style={styles.label}>Working Days</Text>
                   <View style={styles.daysRow}>
                     {days.map(day => (
@@ -562,6 +628,69 @@ export default function ProfilePage() {
                 )}
               </View>
             )}
+            {activeTab === "reviews" && (
+              <View>
+                {/* --- RATING SUMMARY --- */}
+                <View style={styles.card}>
+                  <Text style={styles.sectionHeader}>Customer Reviews</Text>
+
+                  <View style={styles.ratingSummary}>
+                    <Text style={styles.ratingBig}>4.8</Text>
+                    <View>
+                      <View style={styles.starRow}>
+                        {[1, 2, 3, 4, 5].map((i) => (
+                          <Star
+                            key={i}
+                            size={16}
+                            color="#facc15"
+                            fill="#facc15"
+                          />
+                        ))}
+                      </View>
+                      <Text style={styles.reviewCount}>Based on 126 jobs</Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* --- REVIEWS LIST --- */}
+                {reviewsData.map((review) => (
+                  <View key={review.id} style={styles.card}>
+                    <View style={styles.reviewHeader}>
+                      <View style={styles.reviewAvatar}>
+                        <Text style={styles.avatarInitials}>
+                          {review.user.charAt(0)}
+                        </Text>
+                      </View>
+
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.reviewUser}>{review.user}</Text>
+                        <View style={styles.starRow}>
+                          {[1, 2, 3, 4, 5].map((i) => (
+                            <Star
+                              key={i}
+                              size={12}
+                              color={i <= review.rating ? "#facc15" : "#e5e7eb"}
+                              fill={i <= review.rating ? "#facc15" : "transparent"}
+                            />
+                          ))}
+                        </View>
+                      </View>
+
+                      {review.verified && (
+                        <View style={styles.verifiedBadge}>
+                          <CheckCircle2 size={12} color="#16a34a" />
+                          <Text style={styles.verifiedText}>Verified</Text>
+                        </View>
+                      )}
+                    </View>
+
+                    <Text style={styles.reviewComment}>{review.comment}</Text>
+                    <Text style={styles.reviewDate}>{review.date}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
 
             {activeTab === "portfolio" && (
               <View style={{ paddingBottom: 60 }}>
@@ -678,6 +807,7 @@ export default function ProfilePage() {
                 </View>
               </View>
             )}
+
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -804,7 +934,7 @@ const styles = StyleSheet.create({
   portfolioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
   portfolioSubtitle: { fontSize: 12, color: '#64748b', marginTop: -8, marginBottom: 10 },
   modalOverlay: {
-    position: 'absolute', top: -100, left: -20, right: -20, bottom: -500,
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     backgroundColor: 'rgba(15, 23, 42, 0.8)', zIndex: 9999, justifyContent: 'center', padding: 20
   },
   uploadCard: { backgroundColor: '#FFF', borderRadius: 24, padding: 20, elevation: 20, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10 },
@@ -829,4 +959,111 @@ const styles = StyleSheet.create({
   gridStatsText: { color: '#FFF', fontSize: 10, fontWeight: 'bold', marginLeft: 3 },
   addWorkBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#2563eb', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, elevation: 4 },
   addWorkBtnText: { color: '#FFF', fontSize: 14, fontWeight: 'bold', marginLeft: 6 },
+  // --- REVIEWS STYLES ---
+  ratingSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+
+  ratingBig: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: '#1e293b',
+  },
+
+  reviewCount: {
+    fontSize: 12,
+    color: '#64748b',
+    marginTop: 4,
+  },
+
+  starRow: {
+    flexDirection: 'row',
+    gap: 2,
+  },
+
+  reviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+
+  reviewAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#dbeafe',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  reviewUser: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1e293b',
+  },
+
+  reviewComment: {
+    fontSize: 14,
+    color: '#475569',
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+
+  reviewDate: {
+    fontSize: 11,
+    color: '#94a3b8',
+  },
+
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0fdf4',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+
+  verifiedText: {
+    fontSize: 10,
+    color: '#16a34a',
+    fontWeight: 'bold',
+    marginLeft: 4,
+  },
+
+  // Availability Dynamic Styles
+  availBoxAvailable: {
+    backgroundColor: "#f0fdf4",
+    borderColor: "#bbf7d0",
+  },
+
+  availBoxBusy: {
+    backgroundColor: "#fef2f2",
+    borderColor: "#fecaca",
+  },
+
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 8,
+  },
+
+  dotAvailable: {
+    backgroundColor: "#22c55e",
+  },
+
+  dotBusy: {
+    backgroundColor: "#ef4444",
+  },
+
+  textAvailable: {
+    color: "#166534",
+  },
+
+  textBusy: {
+    color: "#991b1b",
+  }
 });
