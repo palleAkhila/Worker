@@ -1,175 +1,3 @@
-// import React, { useState } from "react";
-// import {
-//   View,
-//   Text,
-//   StyleSheet,
-//   ScrollView,
-//   TextInput,
-//   TouchableOpacity,
-//   Dimensions,
-//   Modal,
-// } from "react-native";
-// import { Search, Filter, SlidersHorizontal, MapPin, Clock, Star } from "lucide-react-native";
-
-// // Mock Data
-// const jobs = [
-//   {
-//     id: "1",
-//     title: "Kitchen Sink Installation",
-//     client: "Sarah Wilson",
-//     rating: 4.8,
-//     budget: "$150 - $250",
-//     distance: "2.5 mi",
-//     postedAt: "2h ago",
-//     isUrgent: true,
-//   },
-//   {
-//     id: "2",
-//     title: "Electrical Panel Upgrade",
-//     client: "Mike Johnson",
-//     rating: 4.9,
-//     budget: "$2000 - $3500",
-//     distance: "8 mi",
-//     postedAt: "5h ago",
-//     isUrgent: false,
-//   },
-// ];
-
-// export default function JobsScreen() {
-//   const [activeTab, setActiveTab] = useState("recommended");
-//   const [searchQuery, setSearchQuery] = useState("");
-
-//   const JobCard = ({ item }: { item: typeof jobs[0] }) => (
-//     <TouchableOpacity style={styles.card}>
-//       <View style={styles.cardHeader}>
-//         <Text style={styles.jobTitle}>{item.title}</Text>
-//         {item.isUrgent && (
-//           <View style={styles.urgentBadge}>
-//             <Text style={styles.urgentText}>Urgent</Text>
-//           </View>
-//         )}
-//       </View>
-
-//       <View style={styles.clientRow}>
-//         <Text style={styles.clientName}>{item.client}</Text>
-//         <View style={styles.ratingRow}>
-//           <Star size={12} color="#fbbf24" fill="#fbbf24" />
-//           <Text style={styles.ratingText}>{item.rating}</Text>
-//         </View>
-//       </View>
-
-//       <View style={styles.metaRow}>
-//         <View style={styles.metaItem}>
-//           <MapPin size={14} color="#64748b" />
-//           <Text style={styles.metaText}>{item.distance}</Text>
-//         </View>
-//         <View style={styles.metaItem}>
-//           <Clock size={14} color="#64748b" />
-//           <Text style={styles.metaText}>{item.postedAt}</Text>
-//         </View>
-//         <Text style={styles.priceText}>{item.budget}</Text>
-//       </View>
-//     </TouchableOpacity>
-//   );
-
-//   return (
-//     <View style={styles.container}>
-//       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-//         {/* Header */}
-//         <View style={styles.header}>
-//           <Text style={styles.title}>Browse Jobs</Text>
-//           <Text style={styles.subtitle}>Find opportunities that match your skills</Text>
-//         </View>
-
-//         {/* Search Bar */}
-//         <View style={styles.searchRow}>
-//           <View style={styles.searchContainer}>
-//             <Search size={18} color="#64748b" style={styles.searchIcon} />
-//             <TextInput
-//               placeholder="Search jobs..."
-//               value={searchQuery}
-//               onChangeText={setSearchQuery}
-//               style={styles.input}
-//             />
-//           </View>
-//           <TouchableOpacity style={styles.filterBtn}>
-//             <Filter size={20} color="#1e293b" />
-//           </TouchableOpacity>
-//         </View>
-
-//         {/* Sort Toggle */}
-//         <TouchableOpacity style={styles.sortBtn}>
-//           <SlidersHorizontal size={16} color="#64748b" />
-//           <Text style={styles.sortBtnText}>Sort by: Relevance</Text>
-//         </TouchableOpacity>
-
-//         {/* Custom Tabs */}
-//         <View style={styles.tabContainer}>
-//           <TouchableOpacity
-//             onPress={() => setActiveTab("recommended")}
-//             style={[styles.tab, activeTab === "recommended" && styles.activeTab]}
-//           >
-//             <Text style={[styles.tabText, activeTab === "recommended" && styles.activeTabText]}>Recommended</Text>
-//           </TouchableOpacity>
-//           <TouchableOpacity
-//             onPress={() => setActiveTab("all")}
-//             style={[styles.tab, activeTab === "all" && styles.activeTab]}
-//           >
-//             <Text style={[styles.tabText, activeTab === "all" && styles.activeTabText]}>All Jobs</Text>
-//           </TouchableOpacity>
-//         </View>
-
-//         {/* Jobs List */}
-//         <View style={styles.list}>
-//           {jobs.map((item) => (
-//             <JobCard key={item.id} item={item} />
-//           ))}
-//         </View>
-        
-//         <TouchableOpacity style={styles.loadMore}>
-//           <Text style={styles.loadMoreText}>Load More Jobs</Text>
-//         </TouchableOpacity>
-//       </ScrollView>
-//     </View>
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   container: { flex: 1, backgroundColor: "#fff" },
-//   scrollContent: { padding: 20, paddingTop: 60 },
-//   header: { marginBottom: 20 },
-//   title: { fontSize: 24, fontWeight: "bold", color: "#1e293b" },
-//   subtitle: { fontSize: 14, color: "#64748b", marginTop: 4 },
-//   searchRow: { flexDirection: "row", gap: 10, marginBottom: 15 },
-//   searchContainer: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#f1f5f9", borderRadius: 10, paddingHorizontal: 12 },
-//   searchIcon: { marginRight: 8 },
-//   input: { flex: 1, height: 45, fontSize: 14 },
-//   filterBtn: { width: 45, height: 45, backgroundColor: "#fff", borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 10, justifyContent: "center", alignItems: "center" },
-//   sortBtn: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 20, padding: 8, borderRadius: 8, borderColor: '#e2e8f0', backgroundColor: '#f8fafc', alignSelf: 'flex-start' },
-//   sortBtnText: { fontSize: 13, color: "#64748b" },
-//   tabContainer: { flexDirection: "row", backgroundColor: "#f1f5f9", borderRadius: 8, padding: 4, marginBottom: 20 },
-//   tab: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: 6 },
-//   activeTab: { backgroundColor: "#fff", elevation: 2, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 1 },
-//   tabText: { fontSize: 14, color: "#64748b", fontWeight: "500" },
-//   activeTabText: { color: "#2563eb", fontWeight: "700" },
-//   list: { gap: 12 },
-//   card: { padding: 16, borderRadius: 12, borderWidth: 1, borderColor: "#e2e8f0", backgroundColor: "#fff" },
-//   cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 },
-//   jobTitle: { fontSize: 16, fontWeight: "bold", color: "#1e293b", flex: 1 },
-//   urgentBadge: { backgroundColor: "#fef2f2", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
-//   urgentText: { color: "#ef4444", fontSize: 11, fontWeight: "bold" },
-//   clientRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-//   clientName: { fontSize: 13, color: "#475569" },
-//   ratingRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-//   ratingText: { fontSize: 12, fontWeight: "600", color: "#fbbf24" },
-//   metaRow: { flexDirection: "row", alignItems: "center", gap: 12, borderTopWidth: 1, borderTopColor: "#f1f5f9", paddingTop: 12 },
-//   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
-//   metaText: { fontSize: 12, color: "#64748b" },
-//   priceText: { marginLeft: "auto", fontWeight: "bold", color: "#2563eb" },
-//   loadMore: { marginTop: 20, padding: 15, borderRadius: 10, borderWidth: 1, borderColor: "#e2e8f0", alignItems: "center" },
-//   loadMoreText: { color: "#64748b", fontWeight: "600" }
-// });
-
 import React, { useState, useMemo } from "react";
 import {
   View,
@@ -181,11 +9,11 @@ import {
   Modal,
   Dimensions,
   SafeAreaView,
+  Platform,
 } from "react-native";
 import {
   Search,
   Filter,
-  SlidersHorizontal,
   MapPin,
   Clock,
   Star,
@@ -194,14 +22,38 @@ import {
   DollarSign,
   ChevronDown,
   Check,
-  Briefcase,
-  Users,
 } from "lucide-react-native";
 
 const { height, width } = Dimensions.get("window");
 
+// --- Interfaces ---
+// Defining this interface resolves the "Property does not exist" error
+interface Job {
+  id: string;
+  title: string;
+  description: string;
+  client: {
+    name: string;
+    rating: number;
+    jobs: number;
+  };
+  budget: {
+    min: number;
+    max: number;
+    type: "fixed" | "hourly";
+  };
+  location: string;
+  distance: number;
+  skills: string[];
+  postedAt: string;
+  proposals: number;
+  category: string;
+  isUrgent?: boolean;   // Optional property
+  matchScore?: number;  // Optional property
+}
+
 // --- MOCK DATA ---
-const RECOMMENDED_JOBS = [
+const RECOMMENDED_JOBS: Job[] = [
   {
     id: "1",
     title: "Kitchen Sink Installation",
@@ -233,7 +85,7 @@ const RECOMMENDED_JOBS = [
   },
 ];
 
-const ALL_JOBS = [
+const ALL_JOBS: Job[] = [
   ...RECOMMENDED_JOBS,
   {
     id: "5",
@@ -247,6 +99,8 @@ const ALL_JOBS = [
     postedAt: "3 days ago",
     proposals: 9,
     category: "Electrical",
+    isUrgent: false,
+    matchScore: 70,
   },
 ];
 
@@ -258,7 +112,7 @@ export default function JobsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("recommended");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedJob, setSelectedJob] = useState<any>(null); // State for Details
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   const [category, setCategory] = useState("All Categories");
   const [jobType, setJobType] = useState("All Types");
@@ -325,7 +179,7 @@ export default function JobsPage() {
 
             <Text style={styles.sectionTitle}>Required Skills</Text>
             <View style={styles.skillWrap}>
-              {selectedJob?.skills.map((skill: string) => (
+              {selectedJob?.skills.map((skill) => (
                 <View key={skill} style={styles.distChip}>
                   <Text style={styles.distText}>{skill}</Text>
                 </View>
@@ -342,7 +196,7 @@ export default function JobsPage() {
             </View>
           </ScrollView>
 
-          <TouchableOpacity style={styles.submitFilter} onPress={() => alert("Application Sent!")}>
+          <TouchableOpacity style={styles.submitFilter} onPress={() => { setSelectedJob(null); alert("Application Sent!"); }}>
             <Text style={styles.submitFilterText}>Submit Proposal</Text>
           </TouchableOpacity>
         </View>
@@ -436,7 +290,7 @@ export default function JobsPage() {
               <Text style={styles.proposals}>{job.proposals} proposals</Text>
               <TouchableOpacity
                 style={styles.applyBtn}
-                onPress={() => setSelectedJob(job)} // Here is the fix
+                onPress={() => setSelectedJob(job)}
               >
                 <Text style={styles.applyBtnText}>View Details</Text>
               </TouchableOpacity>
@@ -560,8 +414,6 @@ const styles = StyleSheet.create({
   activePickerItemText: { color: "#2563eb", fontWeight: "bold" },
   pickerClose: { marginTop: 15, alignItems: "center" },
   pickerCloseText: { color: "#ef4444", fontWeight: "bold" },
-
-  // --- DETAIL MODAL STYLES ---
   detailsMetaRow: { flexDirection: 'row', gap: 15, marginTop: 10, alignItems: 'center' },
   detailsPricingCard: { flexDirection: 'row', backgroundColor: '#f8fafc', padding: 16, borderRadius: 12, marginVertical: 20, justifyContent: 'space-around', alignItems: 'center' },
   detailsLabel: { fontSize: 12, color: '#64748b', textTransform: 'uppercase', marginBottom: 4 },

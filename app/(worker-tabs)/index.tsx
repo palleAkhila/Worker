@@ -5,11 +5,12 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-// Ensure these components exist in your @/components/dashboard/ folder
+// components
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ProgressBar } from "@/components/dashboard/progress-bar";
 import { QuickAction } from "@/components/dashboard/quick-action";
@@ -45,7 +46,7 @@ export default function DashboardScreen() {
 
         <TouchableOpacity
           style={styles.primaryButton}
-          onPress={() => router.push("/profile")}
+          onPress={() => router.push("/profile")} // Adjust to your profile route
         >
           <Text style={styles.primaryButtonText}>
             Complete Profile
@@ -85,36 +86,26 @@ export default function DashboardScreen() {
       {/* Quick Actions */}
       <Text style={styles.sectionTitle}>Quick Actions</Text>
       <View style={styles.quickGrid}>
-        {/* <QuickAction
-          title="Earnings"
-          icon="dollar-sign"
-          route="/(worker-tabs)/earnings"
-        /> */}
         <QuickAction
-          title="Browse"
+          title="Search"
           icon="search"
-          route="/(worker-tabs)/browse"
+          route="/search" // FIXED: Expo Router uses the filename, parentheses are ignored
+          
         />
         <QuickAction
           title="Verify"
           icon="upload"
-          route="/(worker-tabs)/verify"
+          route="/verify"
         />
-        {/* Reusing profile for settings as placeholder */}
-        {/* <QuickAction
-          title="Settings"
-          icon="settings"
-          route="/(worker-tabs)/profile"
-        /> */}
          <QuickAction
-          title="Portofolio"
+          title="Portfolio" // FIXED typo: Portofolio -> Portfolio
           icon="plus-circle"
-          route="/(worker-tabs)/portofolio"
+          route="/portfolio"
         />
         <QuickAction
           title="Chat"
           icon="message-square"
-          route="/(worker-tabs)/message"
+          route="/message"
         />
       </View>
 
@@ -122,7 +113,7 @@ export default function DashboardScreen() {
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Recent Messages</Text>
-          <TouchableOpacity onPress={() => console.log("View all messages")}>
+          <TouchableOpacity onPress={() => router.push("/message")}>
             <Text style={styles.link}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -141,7 +132,7 @@ export default function DashboardScreen() {
             unread: false,
           },
         ].map((item, i) => (
-          <View key={i} style={styles.messageRow}>
+          <TouchableOpacity key={i} style={styles.messageRow} onPress={() => router.push("/message")}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{item.name[0]}</Text>
             </View>
@@ -155,7 +146,7 @@ export default function DashboardScreen() {
               </Text>
             </View>
             {item.unread && <View style={styles.unreadDot} />}
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
 
@@ -163,7 +154,7 @@ export default function DashboardScreen() {
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Client Invites</Text>
-          <TouchableOpacity onPress={() => router.push("/earnings")}>
+          <TouchableOpacity onPress={() => router.push("/proposals")}>
             <Text style={styles.link}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -233,11 +224,17 @@ const styles = StyleSheet.create({
     gap: 16,
     borderWidth: 1,
     borderColor: "#f1f5f9",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2
+    ...Platform.select({
+        ios: {
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.05,
+            shadowRadius: 2,
+        },
+        android: {
+            elevation: 2
+        }
+    })
   },
   cardTitle: {
     fontSize: 15,

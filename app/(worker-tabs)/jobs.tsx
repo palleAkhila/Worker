@@ -127,7 +127,7 @@ export default function ActiveJobsPage() {
   const [activeTab, setActiveTab] = useState("active");
   const [selectedJob, setSelectedJob] = useState<ActiveJob | null>(null);
 
-  // --- Exact Status Rendering Logic ---
+  // --- Status Rendering Logic ---
   const getJobStatusBadge = (status: ActiveJob["status"]) => {
     switch (status) {
       case "in-progress":
@@ -179,7 +179,7 @@ export default function ActiveJobsPage() {
               <Clock size={20} color="#2563eb" />
             </View>
             <View>
-              <Text style={styles.statNumber}>{activeJobs.length}</Text>
+              <Text style={styles.statNumber}>{activeJobs.filter(j => j.status === "in-progress").length}</Text>
               <Text style={styles.statLabel}>In Progress</Text>
             </View>
           </View>
@@ -373,19 +373,16 @@ const styles = StyleSheet.create({
   headerContainer: { marginBottom: 24 },
   pageTitle: { fontSize: 28, fontWeight: "bold", color: "#0f172a" },
   pageSubtitle: { fontSize: 16, color: "#64748b", marginTop: 4 },
-
   statsGrid: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   statCard: { flex: 1, backgroundColor: "#fff", padding: 16, borderRadius: 12, borderColor: "#e2e8f0", flexDirection: "row", alignItems: "center", gap: 12, ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2 }, android: { elevation: 2 } }) },
   statIconContainer: { padding: 10, borderRadius: 10 },
   statNumber: { fontSize: 20, fontWeight: "bold", color: "#0f172a" },
   statLabel: { fontSize: 12, color: "#64748b" },
-
   tabsContainer: { flexDirection: "row", backgroundColor: "#e2e8f0", padding: 4, borderRadius: 10, marginVertical: 24 },
   tabButton: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: 8 },
   tabButtonActive: { backgroundColor: "#fff" },
   tabButtonText: { fontSize: 13, color: "#64748b", fontWeight: "500" },
   tabButtonTextActive: { color: "#0f172a", fontWeight: "600" },
-
   jobListContainer: { paddingBottom: 40 },
   card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: "#e2e8f0" },
   cardDisputed: { borderColor: "#fecaca" },
@@ -397,7 +394,6 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, marginLeft: 12 },
   jobTitleText: { fontSize: 16, fontWeight: "bold", color: "#0f172a" },
   clientNameText: { fontSize: 14, color: "#64748b" },
-
   badge: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
   bgPrimarySoft: { backgroundColor: "#eff6ff" },
   textPrimary: { color: "#2563eb", fontSize: 12, fontWeight: "600" },
@@ -409,27 +405,23 @@ const styles = StyleSheet.create({
   textRed: { color: "#b91c1c", fontSize: 12, fontWeight: "600" },
   bgSecondary: { backgroundColor: "#f1f5f9" },
   textSecondary: { color: "#475569", fontSize: 12, fontWeight: "600" },
-
   progressBox: { marginBottom: 16 },
   progressTextRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
   progressLabelText: { fontSize: 13, color: "#64748b" },
   progressPercentText: { fontSize: 13, fontWeight: "600", color: "#0f172a" },
   progressTrack: { height: 8, backgroundColor: "#f1f5f9", borderRadius: 4, overflow: "hidden" },
   progressFill: { height: "100%", backgroundColor: "#2563eb" },
-
   metaDataRow: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginBottom: 16 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaValueText: { fontSize: 13, color: "#0f172a", fontWeight: "500" },
   metaLabelText: { fontSize: 13, color: "#64748b" },
   unreadText: { fontSize: 13, color: "#2563eb", fontWeight: "500" },
-
   cardActions: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderTopWidth: 1, borderTopColor: "#f1f5f9", paddingTop: 12 },
   leftActions: { flexDirection: "row", gap: 4 },
   ghostBtn: { flexDirection: "row", alignItems: "center", padding: 8, borderRadius: 6 },
   ghostBtnText: { color: "#64748b", fontSize: 13, fontWeight: "500" },
   outlineBtn: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#e2e8f0", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, gap: 4 },
   outlineBtnText: { fontSize: 13, fontWeight: "600", color: "#0f172a" },
-
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   modalContent: { backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, maxHeight: height * 0.8 },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },

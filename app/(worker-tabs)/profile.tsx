@@ -1,996 +1,832 @@
-// import React, { useState } from "react";
-// import {
-//   View,
-//   Text,
-//   TouchableOpacity,
-//   StyleSheet,
-//   ScrollView,
-//   TextInput,
-//   Switch,
-//   Image,
-//   Modal,
-//   Alert,
-// } from "react-native";
-// import { Picker } from "@react-native-picker/picker";
-// import {
-//   Star,
-//   User,
-//   Shield,
-//   Briefcase,
-//   Settings,
-//   Camera,
-//   Trash2,
-//   Plus,
-//   Save,
-//   Clock,
-//   CheckCircle,
-//   AlertCircle,
-//   Upload,
-// } from "lucide-react-native";
-
-// const availableSkills = [
-//   "Plumbing",
-//   "Electrical",
-//   "HVAC",
-//   "Carpentry",
-//   "Painting",
-//   "Landscaping",
-//   "Cleaning",
-//   "Moving",
-//   "Appliance Repair",
-//   "Roofing",
-// ];
-
-// const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-// const documentsData = [
-//   { id: "1", name: "Government ID", status: "verified", uploadDate: "Nov 15, 2024" },
-//   { id: "2", name: "Plumbing License", status: "verified", uploadDate: "Nov 15, 2024" },
-//   { id: "3", name: "Electrical Certification", status: "pending", uploadDate: "Dec 1, 2024" },
-//   { id: "4", name: "Insurance Certificate", status: "rejected", uploadDate: "Nov 20, 2024" },
-// ];
-
-// const portfolioItems = [
-//   { id: "1", title: "Kitchen Renovation", description: "Complete kitchen plumbing overhaul", image: null, category: "Plumbing" },
-//   { id: "2", title: "Bathroom Remodel", description: "Full bathroom pipe installation", image: null, category: "Plumbing" },
-// ];
-
-// export default function ProfileScreen() {
-//   const [activeTab, setActiveTab] = useState("profile");
-
-//   // Profile tab state
-//   const [selectedSkills, setSelectedSkills] = useState(["Plumbing", "Electrical", "HVAC"]);
-//   const [newSkill, setNewSkill] = useState("");
-//   const [isAvailable, setIsAvailable] = useState(true);
-//   const [workingDays, setWorkingDays] = useState(["Mon", "Tue", "Wed", "Thu", "Fri"]);
-//   const profileCompletion = 70;
-
-//   // Settings state
-//   const [notifications, setNotifications] = useState({
-//     emailMessages: true,
-//     smsUrgent: true,
-//     pushAll: true,
-//   });
-//   const [showSignOutModal, setShowSignOutModal] = useState(false);
-//   const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-//   const addSkill = (skill: string) => {
-//     if (skill && !selectedSkills.includes(skill)) {
-//       setSelectedSkills([...selectedSkills, skill]);
-//       setNewSkill("");
-//     }
-//   };
-
-//   const removeSkill = (skill: string) => {
-//     setSelectedSkills(selectedSkills.filter((s) => s !== skill));
-//   };
-
-//   const toggleDay = (day: string) => {
-//     if (workingDays.includes(day)) {
-//       setWorkingDays(workingDays.filter((d) => d !== day));
-//     } else {
-//       setWorkingDays([...workingDays, day]);
-//     }
-//   };
-
-//   const getStatusIcon = (status: string) => {
-//     switch (status) {
-//       case "verified":
-//         return <CheckCircle size={16} color="green" />;
-//       case "pending":
-//         return <Star size={16} color="orange" />;
-//       case "rejected":
-//         return <AlertCircle size={16} color="red" />;
-//       default:
-//         return null;
-//     }
-//   };
-
-//   return (
-//     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 100 }}>
-//       {/* Profile Header */}
-//       <View style={styles.header}>
-//         <View style={styles.avatarContainer}>
-//           <View style={styles.avatar}>
-//             <Text style={styles.avatarText}>JD</Text>
-//           </View>
-//           <TouchableOpacity style={styles.cameraBtn}>
-//             <Camera size={14} color="#fff" />
-//           </TouchableOpacity>
-//         </View>
-//         <View style={styles.headerInfo}>
-//           <Text style={styles.userName}>John Doe</Text>
-//           <Text style={styles.userTitle}>Expert Plumber</Text>
-//           <View style={styles.ratingRow}>
-//             <Star size={16} color="#fbbf24" />
-//             <Text style={styles.ratingText}>4.9 • 128 reviews</Text>
-//           </View>
-//         </View>
-//       </View>
-
-//       {/* Tabs */}
-//       <View style={styles.tabsList}>
-//         {[
-//           { id: "profile", label: "Profile", icon: User },
-//           { id: "verification", label: "Verify", icon: Shield },
-//           { id: "portfolio", label: "Work", icon: Briefcase },
-//            { id: "Reviews", label: "Reviews", icon: Star },
-//           { id: "settings", label: "Settings", icon: Settings },
-//         ].map((tab) => (
-//           <TouchableOpacity
-//             key={tab.id}
-//             onPress={() => setActiveTab(tab.id)}
-//             style={[styles.tabTrigger, activeTab === tab.id && styles.activeTab]}
-//           >
-//             <tab.icon size={14} color={activeTab === tab.id ? "#2563eb" : "#64748b"} />
-//             <Text style={[styles.tabLabel, activeTab === tab.id && styles.activeTabText]}>{tab.label}</Text>
-//           </TouchableOpacity>
-//         ))}
-//       </View>
-
-//       {/* Tab Contents */}
-//       {activeTab === "profile" && (
-//         <View style={styles.content}>
-//           {/* Profile Completion */}
-//           <View style={styles.card}>
-//             <Text style={styles.cardTitle}>Profile Completion</Text>
-//             <View style={styles.progressBarContainer}>
-//               <View style={[styles.progressBar, { width: `${profileCompletion}%` }]} />
-//             </View>
-//             <Text>{profileCompletion}% completed</Text>
-//           </View>
-
-//           {/* Skills */}
-//           <View style={styles.card}>
-//             <Text style={styles.cardTitle}>Skills</Text>
-//             <View style={styles.skillsWrapper}>
-//               {selectedSkills.map((skill) => (
-//                 <View key={skill} style={styles.skillBadge}>
-//                   <Text>{skill}</Text>
-//                   <TouchableOpacity onPress={() => removeSkill(skill)}>
-//                     <Trash2 size={14} color="red" />
-//                   </TouchableOpacity>
-//                 </View>
-//               ))}
-//             </View>
-//             <View style={styles.addSkillContainer}>
-//               <Picker
-//                 selectedValue={newSkill}
-//                 onValueChange={(val) => setNewSkill(val)}
-//                 style={{ flex: 1, height: 40 }}
-//               >
-//                 <Picker.Item label="Select Skill" value="" />
-//                 {availableSkills
-//                   .filter((s) => !selectedSkills.includes(s))
-//                   .map((s) => (
-//                     <Picker.Item key={s} label={s} value={s} />
-//                   ))}
-//               </Picker>
-//               <TouchableOpacity
-//                 onPress={() => addSkill(newSkill)}
-//                 disabled={!newSkill}
-//                 style={[styles.addBtn, !newSkill && { backgroundColor: "#ccc" }]}
-//               >
-//                 <Plus size={16} color="#fff" />
-//               </TouchableOpacity>
-//             </View>
-//           </View>
-
-//           {/* Availability */}
-//           <View style={styles.card}>
-//             <Text style={styles.cardTitle}>Availability</Text>
-//             <View style={styles.rowBetween}>
-//               <Text>{isAvailable ? "Available" : "Busy"}</Text>
-//               <Switch value={isAvailable} onValueChange={setIsAvailable} />
-//             </View>
-//             <View style={styles.workingDays}>
-//               {days.map((day) => (
-//                 <TouchableOpacity
-//                   key={day}
-//                   style={[
-//                     styles.dayBtn,
-//                     workingDays.includes(day) ? { backgroundColor: "#2563eb" } : { backgroundColor: "#f1f5f9" },
-//                   ]}
-//                   onPress={() => toggleDay(day)}
-//                 >
-//                   <Text style={{ color: workingDays.includes(day) ? "#fff" : "#64748b" }}>{day}</Text>
-//                 </TouchableOpacity>
-//               ))}
-//             </View>
-//           </View>
-
-//           <TouchableOpacity style={styles.saveBtn}>
-//             <Save size={16} color="#fff" />
-//             <Text style={{ color: "#fff", marginLeft: 8 }}>Save Changes</Text>
-//           </TouchableOpacity>
-//         </View>
-//       )}
-
-//       {activeTab === "verification" && (
-//         <View style={styles.content}>
-//           {documentsData.map((doc) => (
-//             <View key={doc.id} style={styles.card}>
-//               <View style={styles.rowBetween}>
-//                 <Text>{doc.name}</Text>
-//                 {getStatusIcon(doc.status)}
-//               </View>
-//               <Text style={{ fontSize: 12, color: "#64748b" }}>Uploaded: {doc.uploadDate}</Text>
-//               <TouchableOpacity style={styles.uploadBtn}>
-//                 <Upload size={16} color="#fff" />
-//                 <Text style={{ color: "#fff", marginLeft: 4 }}>Upload</Text>
-//               </TouchableOpacity>
-//             </View>
-//           ))}
-//         </View>
-//       )}
-
-//       {activeTab === "portfolio" && (
-//         <View style={styles.content}>
-//           {portfolioItems.map((item) => (
-//             <View key={item.id} style={styles.card}>
-//               <View style={{ height: 120, backgroundColor: "#f1f5f9", marginBottom: 8, justifyContent: "center", alignItems: "center" }}>
-//                 <Text>Image Placeholder</Text>
-//                 <TouchableOpacity style={{ position: "absolute", top: 4, right: 4 }}>
-//                   <Trash2 size={16} color="red" />
-//                 </TouchableOpacity>
-//               </View>
-//               <Text style={{ fontWeight: "600" }}>{item.title}</Text>
-//               <Text style={{ color: "#64748b", fontSize: 12 }}>{item.description}</Text>
-//             </View>
-//           ))}
-//           <TouchableOpacity style={[styles.card, { alignItems: "center", justifyContent: "center", backgroundColor: "#f1f5f9" }]}>
-//             <Plus size={24} color="#64748b" />
-//             <Text>Add Work Sample</Text>
-//           </TouchableOpacity>
-//         </View>
-//       )}
-
-//       {activeTab === "settings" && (
-//         <View style={styles.content}>
-//           <View style={styles.card}>
-//             <Text style={styles.cardTitle}>Notifications</Text>
-//             {Object.keys(notifications).map((key) => (
-//               <View key={key} style={styles.rowBetween}>
-//                 <Text>{key}</Text>
-//                 <Switch
-//                   value={notifications[key as keyof typeof notifications]}
-//                   onValueChange={(val) => setNotifications({ ...notifications, [key]: val })}
-//                 />
-//               </View>
-//             ))}
-//           </View>
-
-//           <TouchableOpacity style={styles.deleteBtnModal} onPress={() => setShowSignOutModal(true)}>
-//             <Text style={{ color: "#2563eb" }}>Sign Out</Text>
-//           </TouchableOpacity>
-//           <TouchableOpacity style={styles.deleteBtnModal} onPress={() => setShowDeleteModal(true)}>
-//             <Text style={{ color: "red" }}>Delete Account</Text>
-//           </TouchableOpacity>
-
-//           {/* Modals */}
-//           <Modal visible={showSignOutModal} transparent animationType="slide">
-//             <View style={styles.modalContainer}>
-//               <View style={styles.modalContent}>
-//                 <Text style={{ fontWeight: "700", fontSize: 16 }}>Sign Out?</Text>
-//                 <Text>Are you sure you want to sign out?</Text>
-//                 <View style={styles.rowBetween}>
-//                   <TouchableOpacity onPress={() => setShowSignOutModal(false)}>
-//                     <Text>Cancel</Text>
-//                   </TouchableOpacity>
-//                   <TouchableOpacity onPress={() => Alert.alert("Signed out")}>
-//                     <Text style={{ color: "red" }}>Sign Out</Text>
-//                   </TouchableOpacity>
-//                 </View>
-//               </View>
-//             </View>
-//           </Modal>
-
-//           <Modal visible={showDeleteModal} transparent animationType="slide">
-//             <View style={styles.modalContainer}>
-//               <View style={styles.modalContent}>
-//                 <Text style={{ fontWeight: "700", fontSize: 16, color: "red" }}>Delete Account?</Text>
-//                 <Text>This action cannot be undone.</Text>
-//                 <View style={styles.rowBetween}>
-//                   <TouchableOpacity onPress={() => setShowDeleteModal(false)}>
-//                     <Text>Cancel</Text>
-//                   </TouchableOpacity>
-//                   <TouchableOpacity onPress={() => Alert.alert("Account deleted")}>
-//                     <Text style={{ color: "red" }}>Delete</Text>
-//                   </TouchableOpacity>
-//                 </View>
-//               </View>
-//             </View>
-//           </Modal>
-//         </View>
-//       )}
-//     </ScrollView>
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   container: { flex: 1, backgroundColor: "#fff" },
-//   header: { flexDirection: "row", padding: 16, alignItems: "center" },
-//   avatarContainer: { position: "relative" },
-//   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#f1f5f9", justifyContent: "center", alignItems: "center" },
-//   avatarText: { fontSize: 24, fontWeight: "700", color: "#2563eb" },
-//   cameraBtn: { position: "absolute", bottom: 0, right: 0, backgroundColor: "#2563eb", padding: 4, borderRadius: 12 },
-//   headerInfo: { marginLeft: 16, flex: 1 },
-//   userName: { fontSize: 18, fontWeight: "700", color: "#1e293b" },
-//   userTitle: { fontSize: 14, color: "#64748b" },
-//   ratingRow: { flexDirection: "row", alignItems: "center", marginTop: 4 },
-//   ratingText: { marginLeft: 4, fontSize: 12, color: "#64748b" },
-//   tabsList: { flexDirection: "row", margin: 16, borderRadius: 8, backgroundColor: "#f1f5f9", padding: 4 },
-//   tabTrigger: { flex: 1, flexDirection: "row", justifyContent: "center", alignItems: "center", paddingVertical: 6, gap: 4 },
-//   activeTab: { backgroundColor: "#fff", borderRadius: 6 },
-//   tabLabel: { fontSize: 12, color: "#64748b" },
-//   activeTabText: { color: "#2563eb", fontWeight: "700" },
-//   content: { paddingHorizontal: 16 },
-//   card: { backgroundColor: "#f9fafb", padding: 12, borderRadius: 8, marginBottom: 12 },
-//   cardTitle: { fontWeight: "700", marginBottom: 6 },
-//   progressBarContainer: { height: 6, backgroundColor: "#e2e8f0", borderRadius: 4, marginBottom: 4 },
-//   progressBar: { height: 6, backgroundColor: "#2563eb", borderRadius: 4 },
-//   skillsWrapper: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-//   skillBadge: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 16, backgroundColor: "#dbeafe", marginRight: 6, marginBottom: 6 },
-//   addSkillContainer: { flexDirection: "row", gap: 8, alignItems: "center" },
-//   addBtn: { backgroundColor: "#2563eb", padding: 8, borderRadius: 8 },
-//   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-//   workingDays: { flexDirection: "row", flexWrap: "wrap", marginTop: 8 },
-//   dayBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, marginRight: 6, marginBottom: 6 },
-//   saveBtn: { flexDirection: "row", backgroundColor: "#2563eb", padding: 12, borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: 16 },
-//   uploadBtn: { flexDirection: "row", alignItems: "center", backgroundColor: "#2563eb", padding: 6, borderRadius: 6, marginTop: 6 },
-//   deleteBtnModal: { padding: 12, borderWidth: 1, borderColor: "#ccc", borderRadius: 8, marginBottom: 8, alignItems: "center" },
-//   modalContainer: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center" },
-//   modalContent: { backgroundColor: "#fff", padding: 16, borderRadius: 8, width: "80%" },
-// });
-
-
-
-// // import React, { useState } from "react";
-// // import {
-// //   View,
-// //   Text,
-// //   TouchableOpacity,
-// //   StyleSheet,
-// //   ScrollView,
-// // } from "react-native";
-// // import { Picker } from "@react-native-picker/picker";
-// // import {
-// //   Star,
-// //   User,
-// //   Shield,
-// //   Briefcase,
-// //   Settings,
-// //   Camera,
-// //   Trash2,
-// //   Plus,
-// // } from "lucide-react-native";
-
-// // // Custom UI Components
-// // import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// // import { Badge } from "@/components/ui/badge";
-// // import { ProgressBar } from "@/components/dashboard/progress-bar";
-// // import { VerificationBadge } from "@/components/ui/verification-badge";
-
-// // export default function ProfileScreen() {
-// //   // State
-// //   const [activeTab, setActiveTab] = useState("profile");
-// //   const [selectedSkills, setSelectedSkills] = useState(["Plumbing", "Electrical", "HVAC"]);
-// //   const [newSkill, setNewSkill] = useState("");
-// //   const profileCompletion = 70;
-
-// //   // Dummy user data
-// //   const user = {
-// //     name: "John Doe",
-// //     avatar: "JD",
-// //     title: "Expert Plumber",
-// //     rating: 4.9,
-// //     reviewCount: 128,
-// //     verificationStatus: "verified",
-// //   };
-
-// //   const availableSkills = [
-// //     "Plumbing", "Electrical", "HVAC", "Carpentry", "Painting",
-// //     "Landscaping", "Cleaning", "Moving", "Appliance Repair", "Roofing",
-// //   ];
-
-// //   // Add/Remove Skills
-// //   const addSkill = (skill: string) => {
-// //     if (skill && !selectedSkills.includes(skill)) {
-// //       setSelectedSkills([...selectedSkills, skill]);
-// //       setNewSkill("");
-// //     }
-// //   };
-// //   const removeSkill = (skill: string) => {
-// //     setSelectedSkills(selectedSkills.filter((s) => s !== skill));
-// //   };
-
-// //   // Tab Components
-// //   const ProfileTab = () => (
-// //     <View>
-// //       {/* Profile Completion */}
-// //       <Card style={{ backgroundColor: "#eff6ff", marginBottom: 16 }}>
-// //         <CardContent style={{ paddingVertical: 16 }}>
-// //           <View style={styles.rowBetween}>
-// //             <Text style={styles.completionLabel}>Profile Completion</Text>
-// //             <Text style={styles.completionValue}>{profileCompletion}%</Text>
-// //           </View>
-// //           <ProgressBar value={profileCompletion} />
-// //         </CardContent>
-// //       </Card>
-
-// //       {/* Skills Section */}
-// //       <Card>
-// //         <CardHeader>
-// //           <CardTitle>Skills</CardTitle>
-// //         </CardHeader>
-// //         <CardContent>
-// //           <View style={styles.skillsWrapper}>
-// //             {selectedSkills.map((skill) => (
-// //               <View key={skill} style={styles.skillBadge}>
-// //                 <Badge color="#dbeafe">{skill}</Badge>
-// //                 <TouchableOpacity onPress={() => removeSkill(skill)} style={styles.deleteBtn}>
-// //                   <Trash2 size={14} color="#ef4444" />
-// //                 </TouchableOpacity>
-// //               </View>
-// //             ))}
-// //           </View>
-
-// //           {/* Add Skill Picker */}
-// //           <View style={styles.pickerContainer}>
-// //             <View style={styles.pickerWrapper}>
-// //               <Picker
-// //                 selectedValue={newSkill}
-// //                 onValueChange={(val) => setNewSkill(val)}
-// //                 style={styles.picker}
-// //               >
-// //                 <Picker.Item label="Select Skill" value="" />
-// //                 {availableSkills
-// //                   .filter((s) => !selectedSkills.includes(s))
-// //                   .map((s) => (
-// //                     <Picker.Item key={s} label={s} value={s} />
-// //                   ))}
-// //               </Picker>
-// //             </View>
-// //             <TouchableOpacity
-// //               style={[styles.addBtn, !newSkill && styles.disabledBtn]}
-// //               onPress={() => addSkill(newSkill)}
-// //               disabled={!newSkill}
-// //             >
-// //               <Plus size={20} color="#fff" />
-// //             </TouchableOpacity>
-
-// //           </View>
-// //         </CardContent>
-// //       </Card>
-// //     </View>
-
-// //   );
-
-// //   const VerificationTab = () => (
-// //     <View style={{ paddingVertical: 16 }}>
-// //       <Text>Verification content goes here</Text>
-// //     </View>
-// //   );
-
-// //   const PortfolioTab = () => (
-// //     <View style={{ paddingVertical: 16 }}>
-// //       <Text>Portfolio content goes here</Text>
-// //     </View>
-// //   );
-
-// //    const ReviewsTab = () => (
-// //     <View style={{ paddingVertical: 16 }}>
-// //       <Text>Review content goes here</Text>
-// //     </View>
-// //   );
-
-// //   const SettingsTab = () => (
-// //     <View style={{ paddingVertical: 16 }}>
-// //       <Text>Settings content goes here</Text>
-// //     </View>
-// //   );
-
-// //   return (
-// //     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 100 }}>
-// //       {/* Profile Header */}
-// //       <View style={styles.header}>
-// //         <View style={styles.avatarContainer}>
-// //           <View style={styles.avatar}>
-// //             <Text style={styles.avatarText}>{user.avatar}</Text>
-// //           </View>
-// //           <TouchableOpacity style={styles.cameraBtn}>
-// //             <Camera size={14} color="#fff" />
-// //           </TouchableOpacity>
-// //         </View>
-
-// //         <View style={styles.headerInfo}>
-// //           <View style={styles.nameRow}>
-// //             <Text style={styles.userName}>{user.name}</Text>
-// //             <VerificationBadge status={user.verificationStatus} size="md" />
-// //           </View>
-// //           <Text style={styles.userTitle}>{user.title}</Text>
-// //           <View style={styles.ratingRow}>
-// //             <Star size={16} color="#fbbf24" fill="#fbbf24" />
-// //             <Text style={styles.ratingText}>{user.rating}</Text>
-// //             <Text style={styles.dot}>•</Text>
-// //             <Text style={styles.reviewText}>{user.reviewCount} reviews</Text>
-// //           </View>
-// //         </View>
-// //       </View>
-
-// //       {/* Tabs List */}
-// //       <View style={styles.tabsList}>
-// //         {[
-// //           { id: "profile", icon: User, label: "Profile" },
-// //           { id: "verification", icon: Shield, label: "Verification" },
-// //           { id: "portfolio", icon: Briefcase, label: "Portfolio" },
-// //            { id: "reviews", icon: Star, label: "Reviews" },
-// //           { id: "settings", icon: Settings, label: "Settings" },
-// //         ].map((tab) => {
-// //           const Icon = tab.icon;
-// //           const isActive = activeTab === tab.id;
-// //           return (
-// //             <TouchableOpacity
-// //               key={tab.id}
-// //               onPress={() => setActiveTab(tab.id)}
-// //               style={[styles.tabTrigger, isActive && styles.activeTab]}
-// //             >
-// //               <Icon size={16} color={isActive ? "#2563eb" : "#64748b"} />
-// //               <Text style={[styles.tabLabel, isActive && styles.activeTabText]}>{tab.label}</Text>
-// //             </TouchableOpacity>
-// //           );
-// //         })}
-// //       </View>
-
-// //       {/* Tab Content */}
-// //       <View style={styles.content}>
-// //         {activeTab === "profile" && <ProfileTab />}
-// //         {activeTab === "verification" && <VerificationTab />}
-// //         {activeTab === "portfolio" && <PortfolioTab />}
-// //         {activeTab === "reviews" && <ReviewsTab />}
-// //         {activeTab === "settings" && <SettingsTab />}
-// //       </View>
-// //     </ScrollView>
-// //   );
-// // }
-
-// // // Styles
-// // const styles = StyleSheet.create({
-// //   container: { flex: 1, backgroundColor: "#fff" },
-// //   header: { flexDirection: "row", padding: 20, alignItems: "center" },
-// //   avatarContainer: { position: "relative" },
-// //   avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: "#f1f5f9", justifyContent: "center", alignItems: "center" },
-// //   avatarText: { fontSize: 24, fontWeight: "700", color: "#2563eb" },
-// //   cameraBtn: { position: "absolute", bottom: 0, right: 0, backgroundColor: "#2563eb", borderRadius: 15, padding: 6, borderWidth: 2, borderColor: "#fff" },
-// //   headerInfo: { marginLeft: 16, flex: 1 },
-// //   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-// //   userName: { fontSize: 20, fontWeight: "700", color: "#1e293b" },
-// //   userTitle: { fontSize: 14, color: "#64748b", marginTop: 2 },
-// //   ratingRow: { flexDirection: "row", alignItems: "center", marginTop: 4 },
-// //   ratingText: { marginLeft: 4, fontWeight: "600", fontSize: 14 },
-// //   dot: { marginHorizontal: 6, color: "#94a3b8" },
-// //   reviewText: { fontSize: 14, color: "#64748b" },
-// //   tabsList: { flexDirection: "row", backgroundColor: "#f1f5f9", marginHorizontal: 16, borderRadius: 10, padding: 4 },
-// //   tabTrigger: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 8, borderRadius: 8, gap: 4 },
-// //   activeTab: { backgroundColor: "#fff" },
-// //   tabLabel: { fontSize: 12, fontWeight: "500", color: "#64748b" },
-// //   activeTabText: { color: "#2563eb" },
-// //   content: { paddingHorizontal: 16, paddingTop: 16 },
-// //   rowBetween: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-// //   completionLabel: { fontWeight: "600", fontSize: 14, color: "#1e293b" },
-// //   completionValue: { fontWeight: "700", color: "#2563eb" },
-// //   skillsWrapper: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-// //   skillBadge: { flexDirection: "row", alignItems: "center", backgroundColor: "#dbeafe", borderRadius: 20, paddingRight: 8 },
-// //   deleteBtn: { marginLeft: 4 },
-// //   pickerContainer: { flexDirection: "row", gap: 10, marginTop: 16, alignItems: "center" },
-// //   pickerWrapper: { flex: 1, borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 8, height: 45, justifyContent: "center" },
-// //   picker: { width: "100%" },
-// //   addBtn: { backgroundColor: "#2563eb", width: 45, height: 45, borderRadius: 8, justifyContent: "center", alignItems: "center" },
-// //   disabledBtn: { backgroundColor: "#94a3b8" }
-// // });
-
-
 import React, { useState } from "react";
 import {
+  StyleSheet,
   View,
   Text,
-  TouchableOpacity,
-  StyleSheet,
   ScrollView,
+  TouchableOpacity,
   TextInput,
   Switch,
-  Image,
-  Modal,
-  Alert,
   Dimensions,
+  SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
+  Image,
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
 import {
+  MapPin,
+  X,
+  Save,
   Star,
   User,
   Shield,
   Briefcase,
-  Settings,
-  Camera,
-  Trash2,
-  Plus,
-  Save,
-  CheckCircle,
-  AlertCircle,
-  Upload,
-  ChevronRight,
+  ChevronDown,
+  Search,
   Clock,
-  MapPin,
+  Edit2,
+  Globe,
+  Navigation,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  FileText,
+  Camera,
 } from "lucide-react-native";
 
 const { width } = Dimensions.get("window");
 
-// --- Types ---
-type TabType = "profile" | "verification" | "portfolio" | "reviews" | "settings";
+const allSkills = [
+  "Appliance Repair", "Beauty & Makeup", "Carpentry", "Cleaning",
+  "Cooking/Maid", "Electrical", "Gardening", "Haircut & Styling",
+  "HVAC", "Interior Design", "Landscaping", "Maid Service", "Moving Services",
+  "Painting", "Pest Control", "Pet Grooming", "Plumbing",
+  "Roofing", "Security Installation", "Tailoring", "Yoga Trainer"
+].sort();
 
-const ProfileScreen = () => {
-  const [activeTab, setActiveTab] = useState<TabType>("profile");
+const allLanguages = [
+  "Arabic", "Bengali", "Chinese", "Dutch", "English", "French", "German",
+  "Greek", "Hindi", "Italian", "Japanese", "Korean", "Mandarin", "Portuguese",
+  "Russian", "Spanish", "Telugu", "Turkish", "Vietnamese"
+].sort();
 
-  // --- Profile State ---
-  const [selectedSkills, setSelectedSkills] = useState(["Plumbing", "Drain Cleaning", "Emergency Repairs"]);
-  const [newSkill, setNewSkill] = useState("");
-  const [isAvailable, setIsAvailable] = useState(true);
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export default function ProfilePage() {
+  const [isEditing, setIsEditing] = useState(true);
+  const [activeTab, setActiveTab] = useState("profile");
+
+  // --- NEW VERIFICATION STATES ---
+  // Statuses: 'not_submitted', 'pending', 'assigned', 'verified'
+  const [verificationStatus, setVerificationStatus] = useState('not_submitted');
+  const [aadhaarUploaded, setAadhaarUploaded] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
+  // Add these to your state declarations at the top of ProfilePage
+  const [activePortfolioTab, setActivePortfolioTab] = useState('all'); // 'all', 'before-after', 'videos'
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [newProject, setNewProject] = useState({
+    title: "",
+    description: "",
+    category: "Plumbing",
+    isBeforeAfter: false,
+  });
+  // Mock Data for Portfolio
+  const portfolioImages = [
+    { id: 1, uri: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=400', category: 'Electrical' },
+    { id: 2, uri: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=400', category: 'Plumbing' },
+    { id: 3, uri: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400', category: 'HVAC' },
+    { id: 4, uri: 'https://images.unsplash.com/photo-1595841055310-448761131ef3?w=400', category: 'Repair' },
+    { id: 5, uri: 'https://images.unsplash.com/photo-1517646288029-bbad62349e10?w=400', category: 'Plumbing' },
+    { id: 6, uri: 'https://images.unsplash.com/photo-1542013109-772985333f2c?w=400', category: 'Tools' },
+  ];
+  // Form State - Centralized
+  const [profileData, setProfileData] = useState({
+    name: "John Doe",
+    title: "Plumber & Electrician",
+    bio: "Experienced professional with 10+ years in residential plumbing and electrical work.",
+    address: "123 Main St",
+    city: "San Francisco",
+    state: "CA",
+    zip: "94102",
+    radius: "25 miles",
+    hourlyRate: "75",
+    minHours: "2",
+    startTime: "08:00",
+    endTime: "18:00",
+    isAvailable: true,
+  });
+
+  const [selectedSkills, setSelectedSkills] = useState(["Plumbing", "Electrical"]);
+  const [selectedLanguages, setSelectedLanguages] = useState(["English", "Spanish"]);
   const [workingDays, setWorkingDays] = useState(["Mon", "Tue", "Wed", "Thu", "Fri"]);
 
-  // --- Settings State ---
-  const [notifications, setNotifications] = useState({ push: true, email: false, sms: true });
-  const [showSignOut, setShowSignOut] = useState(false);
+  // UI States
+  const [showSkillDropdown, setShowSkillDropdown] = useState(false);
+  const [showLangDropdown, setShowLangDropdown] = useState(false);
+  const [skillSearch, setSkillSearch] = useState("");
+  const [langSearch, setLangSearch] = useState("");
+  const [aadhaarLastFour, setAadhaarLastFour] = useState("");
+  const [experience, setExperience] = useState("");
+  const [selectedCat, setSelectedCat] = useState("Plumber");
 
-  // --- Mock Data ---
-  const documents = [
-    { id: "1", name: "Business License", status: "verified", date: "Jan 2025" },
-    { id: "2", name: "Liability Insurance", status: "pending", date: "Mar 2025" },
-    { id: "3", name: "Identity Verification", status: "rejected", date: "Feb 2025", note: "Image blurry" },
-  ];
+  const handleSave = () => setIsEditing(false);
 
-  const reviews = [
-    { id: "1", name: "Sarah Jenkins", rating: 5, comment: "Fixed my burst pipe in record time. Highly recommend!", date: "2 days ago" },
-    { id: "2", name: "Mike Ross", rating: 4, comment: "Very professional and clean work. A bit pricey but worth it.", date: "1 week ago" },
-  ];
-
-  const portfolio = [
-    { id: "1", title: "Full Bathroom Re-pipe", category: "Plumbing" },
-    { id: "2", title: "Industrial HVAC Install", category: "HVAC" },
-  ];
-
-  // --- Helper Functions ---
-  const toggleDay = (day: string) => {
-    setWorkingDays(prev => prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]);
+  const handleGetLocation = () => {
+    Alert.alert("GPS Enabled", "Fetching location from coordinates...");
+    setProfileData({
+      ...profileData,
+      address: "456 GPS Avenue",
+      city: "San Francisco",
+      state: "CA",
+      zip: "94105"
+    });
   };
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case "verified": return { color: "#10b981", bg: "#ecfdf5", icon: <CheckCircle size={14} color="#10b981" /> };
-      case "rejected": return { color: "#ef4444", bg: "#fef2f2", icon: <AlertCircle size={14} color="#ef4444" /> };
-      default: return { color: "#f59e0b", bg: "#fffbeb", icon: <Clock size={14} color="#f59e0b" /> };
-    }
-  };
+  const TabButton = ({ value, label, icon: Icon }: any) => (
+    <TouchableOpacity
+      style={[styles.tabButton, activeTab === value && styles.tabButtonActive]}
+      onPress={() => setActiveTab(value)}
+    >
+      <Icon size={16} color={activeTab === value ? "#2563eb" : "#64748b"} />
+      <Text style={[styles.tabText, activeTab === value && styles.tabTextActive]}>{label}</Text>
+    </TouchableOpacity>
+  );
 
-  return (
-    <View style={styles.container}>
-      {/* Header Section */}
-      <View style={styles.header}>
-        <View style={styles.profileInfoRow}>
-          <View style={styles.avatarContainer}>
-            <View style={styles.avatarPlaceholder}><Text style={styles.avatarText}>JD</Text></View>
-            <TouchableOpacity style={styles.cameraFab}><Camera size={16} color="#fff" /></TouchableOpacity>
-          </View>
-          <View style={styles.headerText}>
-            <Text style={styles.userName}>John Doe</Text>
-            <View style={styles.locationRow}>
-              <MapPin size={14} color="#64748b" />
-              <Text style={styles.locationText}>Brooklyn, NY</Text>
-            </View>
-            <View style={styles.ratingBadge}>
-              <Star size={14} color="#fbbf24" fill="#fbbf24" />
-              <Text style={styles.ratingText}>4.9 (128 Reviews)</Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Navigation Tabs */}
-      <View style={styles.tabWrapper}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabBar}>
-          {[
-            { id: "profile", label: "Profile", icon: User },
-            { id: "verification", label: "Verify", icon: Shield },
-            { id: "portfolio", label: "Portfolio", icon: Briefcase },
-            { id: "reviews", label: "Reviews", icon: Star },
-            { id: "settings", label: "Settings", icon: Settings },
-          ].map((tab) => (
-            <TouchableOpacity
-              key={tab.id}
-              onPress={() => setActiveTab(tab.id as TabType)}
-              style={[styles.tabItem, activeTab === tab.id && styles.activeTabItem]}
-            >
-              <tab.icon size={18} color={activeTab === tab.id ? "#2563eb" : "#64748b"} />
-              <Text style={[styles.tabLabel, activeTab === tab.id && styles.activeTabLabel]}>{tab.label}</Text>
+  // --- VIEW MODE ---
+  if (!isEditing) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.viewHeader}>
+            <View style={styles.avatarCircleLarge}><Text style={styles.avatarInitials}>JD</Text></View>
+            <Text style={styles.userName}>{profileData.name} {verificationStatus === 'verified' && <CheckCircle2 size={20} color="#22c55e" />}</Text>
+            <Text style={styles.userSubTitle}>{profileData.title}</Text>
+            <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.editFloatingBtn}>
+              <Edit2 size={20} color="#2563eb" />
             </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+          </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* --- Profile Tab --- */}
-        {activeTab === "profile" && (
-          <View>
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Professional Bio</Text>
-              <TextInput 
-                style={styles.bioInput}
-                multiline
-                placeholder="Tell clients about your experience..."
-                defaultValue="Master plumber with 10+ years of experience in residential and commercial systems."
-              />
+          <View style={styles.card}>
+            <Text style={styles.sectionHeader}>About</Text>
+            <Text style={styles.aboutText}>{profileData.bio}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.sectionHeader}>Services & Rates</Text>
+            <View style={styles.skillsRow}>
+              {selectedSkills.map(s => (
+                <View key={s} style={styles.viewSkillBadge}>
+                  <Text style={styles.viewSkillText}>{s}</Text>
+                </View>
+
+              ))}
             </View>
+            <Text style={styles.viewDetailText}>Hourly Rate: ${profileData.hourlyRate}</Text>
+            <Text style={styles.viewDetailText}>Min Hours: {profileData.minHours}</Text>
+          </View>
 
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Skills & Expertise</Text>
-              <View style={styles.skillCloud}>
-                {selectedSkills.map(skill => (
-                  <View key={skill} style={styles.skillTag}>
-                    <Text style={styles.skillTagText}>{skill}</Text>
-                    <TouchableOpacity onPress={() => setSelectedSkills(s => s.filter(i => i !== skill))}>
-                      <Plus size={14} color="#64748b" style={{ transform: [{ rotate: '45deg' }] }} />
+          <View style={styles.card}>
+            <Text style={styles.sectionHeader}>Location & Availability</Text>
+            <Text style={styles.viewDetailText}>{profileData.address}, {profileData.city}</Text>
+            <Text style={styles.viewDetailText}>Days: {workingDays.join(", ")}</Text>
+            <Text style={styles.viewDetailText}>Time: {profileData.startTime} - {profileData.endTime}</Text>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // --- EDIT MODE ---
+  return (
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.scrollContent} nestedScrollEnabled={true} keyboardShouldPersistTaps="handled">
+
+          <View style={styles.headerSection}>
+            <View style={styles.avatarCircle}><Text style={styles.avatarInitials}>JD</Text></View>
+            <View style={styles.headerInfo}>
+              <Text style={styles.userName}>{profileData.name}</Text>
+              <Text style={styles.userSubTitle}>Profile Editing Mode</Text>
+            </View>
+          </View>
+
+          <View style={styles.tabContainer}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsScroll}>
+              <TabButton value="profile" label="Profile" icon={User} />
+              <TabButton value="verification" label="Verification" icon={Shield} />
+              <TabButton value="portfolio" label="Portfolio" icon={Briefcase} />
+            </ScrollView>
+          </View>
+
+          <View style={styles.tabContent}>
+
+            {/* PROFILE TAB CONTENT */}
+            {activeTab === "profile" && (
+              <>
+                {/* 1. Basic Info */}
+                <View style={styles.card}>
+                  <Text style={styles.sectionHeader}>Basic Information</Text>
+                  <View style={styles.inputWrap}>
+                    <Text style={styles.label}>Display Name</Text>
+                    <TextInput style={styles.input} value={profileData.name} onChangeText={(t) => setProfileData({ ...profileData, name: t })} />
+                  </View>
+                  <View style={styles.inputWrap}>
+                    <Text style={styles.label}>Professional Title</Text>
+                    <TextInput style={styles.input} value={profileData.title} onChangeText={(t) => setProfileData({ ...profileData, title: t })} />
+                  </View>
+                  <View style={styles.inputWrap}>
+                    <Text style={styles.label}>Bio</Text>
+                    <TextInput style={[styles.input, styles.textArea]} multiline value={profileData.bio} onChangeText={(t) => setProfileData({ ...profileData, bio: t })} />
+                  </View>
+                </View>
+
+                {/* 2. Location */}
+                <View style={styles.card}>
+                  <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
+                    <Text style={styles.sectionHeader}>Location</Text>
+                    <TouchableOpacity onPress={handleGetLocation} style={styles.gpsBtn}>
+                      <Navigation size={14} color="#2563eb" />
+                      <Text style={styles.gpsBtnText}>Use GPS</Text>
                     </TouchableOpacity>
                   </View>
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.sectionCard}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.sectionTitle}>Working Schedule</Text>
-                <Switch value={isAvailable} onValueChange={setIsAvailable} thumbColor="#fff" trackColor={{ true: "#2563eb" }} />
-              </View>
-              <View style={styles.daysContainer}>
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
-                  <TouchableOpacity 
-                    key={day} 
-                    onPress={() => toggleDay(day)}
-                    style={[styles.dayToggle, workingDays.includes(day) && styles.dayToggleActive]}
-                  >
-                    <Text style={[styles.dayToggleText, workingDays.includes(day) && styles.dayToggleTextActive]}>{day}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.saveButton}>
-              <Save size={20} color="#fff" />
-              <Text style={styles.saveButtonText}>Update Profile</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* --- Verification Tab --- */}
-        {activeTab === "verification" && (
-          <View>
-            {documents.map(doc => {
-              const theme = getStatusStyle(doc.status);
-              return (
-                <View key={doc.id} style={styles.docCard}>
-                  <View style={styles.rowBetween}>
-                    <View >
-                      <Text style={styles.docName}>{doc.name}</Text>
-                      <Text style={styles.docDate}>Expires: {doc.date}</Text>
-                    </View>
-                    <View style={[styles.statusTag, { backgroundColor: theme.bg }]}>
-                      {theme.icon}
-                      <Text style={[styles.statusTagText, { color: theme.color }]}>{doc.status}</Text>
+                  <View style={styles.inputWrap}>
+                    <Text style={styles.label}>Address</Text>
+                    <View style={styles.inputIconRow}>
+                      <MapPin size={18} color="#94a3b8" style={styles.innerIcon} />
+                      <TextInput style={[styles.input, { paddingLeft: 40 }]} value={profileData.address} onChangeText={(t) => setProfileData({ ...profileData, address: t })} />
                     </View>
                   </View>
-                  {doc.note && <Text style={styles.rejectNote}>{doc.note}</Text>}
-                  <TouchableOpacity style={styles.uploadTrigger}>
-                    <Upload size={16} color="#2563eb" />
-                    <Text style={styles.uploadTriggerText}>Replace Document</Text>
+                  <View style={styles.row}>
+                    <View style={[styles.inputWrap, { flex: 1, marginRight: 8 }]}><Text style={styles.label}>City</Text><TextInput style={styles.input} value={profileData.city} onChangeText={(t) => setProfileData({ ...profileData, city: t })} /></View>
+                    <View style={[styles.inputWrap, { flex: 1 }]}><Text style={styles.label}>State</Text><TextInput style={styles.input} value={profileData.state} onChangeText={(t) => setProfileData({ ...profileData, state: t })} /></View>
+                  </View>
+                </View>
+
+                {/* 3. Skills */}
+                <View style={[styles.card, { zIndex: 3000 }]}>
+                  <Text style={styles.sectionHeader}>Skills & Services</Text>
+                  <View style={styles.skillsRow}>
+                    {selectedSkills.map(skill => (
+                      <View key={skill} style={styles.skillBadge}>
+                        <Text style={styles.skillText}>{skill}</Text>
+                        <TouchableOpacity onPress={() => setSelectedSkills(selectedSkills.filter(s => s !== skill))}><X size={14} color="#2563eb" /></TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                  <View style={styles.searchBox}>
+                    <Search size={18} color="#94a3b8" />
+                    <TextInput style={styles.searchInput} placeholder="Search skills..." value={skillSearch} onChangeText={t => { setSkillSearch(t); setShowSkillDropdown(true) }} />
+                    <TouchableOpacity onPress={() => setShowSkillDropdown(!showSkillDropdown)}><ChevronDown size={20} color="#64748b" /></TouchableOpacity>
+                  </View>
+                  {showSkillDropdown && (
+                    <View style={styles.dropdownListContainer}>
+                      <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="always">
+                        {allSkills.filter(s => s.toLowerCase().includes(skillSearch.toLowerCase()) && !selectedSkills.includes(s)).map(s => (
+                          <TouchableOpacity key={s} style={styles.dropdownItem} onPress={() => { setSelectedSkills([...selectedSkills, s]); setShowSkillDropdown(false); setSkillSearch("") }}><Text>{s}</Text></TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  )}
+                </View>
+
+                {/* 4. Rates */}
+                <View style={styles.card}>
+                  <Text style={styles.sectionHeader}>Rates</Text>
+                  <View style={styles.row}>
+                    <View style={[styles.inputWrap, { flex: 1.5, marginRight: 12 }]}>
+                      <Text style={styles.label}>Hourly Rate ($)</Text>
+                      <TextInput style={styles.input} value={profileData.hourlyRate} keyboardType="numeric" onChangeText={(t) => setProfileData({ ...profileData, hourlyRate: t })} />
+                    </View>
+                    <View style={[styles.inputWrap, { flex: 1 }]}>
+                      <Text style={styles.label}>Min Hours</Text>
+                      <TextInput style={styles.input} value={profileData.minHours} keyboardType="numeric" onChangeText={(t) => setProfileData({ ...profileData, minHours: t })} />
+                    </View>
+                  </View>
+                </View>
+
+                {/* 5. Availability */}
+                <View style={styles.card}>
+                  <Text style={styles.sectionHeader}>Availability</Text>
+                  <View style={styles.availStatusBox}>
+                    <View style={styles.row}><View style={styles.greenDot} /><Text style={styles.availText}>Available</Text></View>
+                    <Switch value={profileData.isAvailable} onValueChange={(v) => setProfileData({ ...profileData, isAvailable: v })} trackColor={{ true: '#2563eb' }} />
+                  </View>
+                  <Text style={styles.label}>Working Days</Text>
+                  <View style={styles.daysRow}>
+                    {days.map(day => (
+                      <TouchableOpacity key={day} style={[styles.dayBox, workingDays.includes(day) && styles.dayBoxActive]} onPress={() => workingDays.includes(day) ? setWorkingDays(workingDays.filter(d => d !== day)) : setWorkingDays([...workingDays, day])}>
+                        <Text style={[styles.dayText, workingDays.includes(day) && styles.dayTextActive]}>{day}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={styles.row}>
+                    <View style={[styles.inputWrap, { flex: 1, marginRight: 12 }]}><Text style={styles.label}><Clock size={12} /> Start</Text>
+                      <View style={styles.timeInputContainer}><TextInput style={styles.timeInput} value={profileData.startTime} onChangeText={(t) => setProfileData({ ...profileData, startTime: t })} /><Clock size={16} color="#64748b" /></View>
+                    </View>
+                    <View style={[styles.inputWrap, { flex: 1 }]}><Text style={styles.label}><Clock size={12} /> End</Text>
+                      <View style={styles.timeInputContainer}><TextInput style={styles.timeInput} value={profileData.endTime} onChangeText={(t) => setProfileData({ ...profileData, endTime: t })} /><Clock size={16} color="#64748b" /></View>
+                    </View>
+                  </View>
+                </View>
+
+                {/* 6. Languages */}
+                <View style={[styles.card, { zIndex: 1000 }]}>
+                  <Text style={styles.sectionHeader}>Languages Known</Text>
+                  <View style={styles.skillsRow}>
+                    {selectedLanguages.map(lang => (
+                      <View key={lang} style={[styles.skillBadge, { backgroundColor: '#f0fdf4', borderColor: '#bcf0da' }]}>
+                        <Text style={[styles.skillText, { color: '#16a34a' }]}>{lang}</Text>
+                        <TouchableOpacity onPress={() => setSelectedLanguages(selectedLanguages.filter(l => l !== lang))}><X size={14} color="#16a34a" /></TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                  <View style={styles.searchBox}>
+                    <Globe size={18} color="#94a3b8" />
+                    <TextInput style={styles.searchInput} placeholder="Search A-Z..." value={langSearch} onChangeText={t => { setLangSearch(t); setShowLangDropdown(true) }} />
+                    <TouchableOpacity onPress={() => setShowLangDropdown(!showLangDropdown)}><ChevronDown size={20} color="#64748b" /></TouchableOpacity>
+                  </View>
+                  {showLangDropdown && (
+                    <View style={styles.dropdownListContainer}>
+                      <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="always">
+                        {allLanguages.filter(l => l.toLowerCase().includes(langSearch.toLowerCase()) && !selectedLanguages.includes(l)).map(l => (
+                          <TouchableOpacity key={l} style={styles.dropdownItem} onPress={() => { setSelectedLanguages([...selectedLanguages, l]); setShowLangDropdown(false); setLangSearch("") }}><Text>{l}</Text></TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  )}
+                </View>
+
+                <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+                  <Save size={18} color="#FFF" /><Text style={styles.saveBtnText}>Save Changes</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            {activeTab === "verification" && (
+              <View>
+                <Text style={[styles.sectionHeader, { fontSize: 20, marginBottom: 20 }]}>Verification & Trust</Text>
+
+                {/* Status Card */}
+                <View style={[styles.card, styles.statusCard,
+                verificationStatus === 'not_submitted' && { borderColor: '#fde047' },
+                (verificationStatus === 'pending' || verificationStatus === 'assigned') && { borderColor: '#fb923c' },
+                verificationStatus === 'verified' && { borderColor: '#22c55e', backgroundColor: '#f0fdf4' }
+                ]}>
+                  <View style={styles.row}>
+                    {verificationStatus === 'not_submitted' && <AlertCircle color="#eab308" size={24} />}
+                    {(verificationStatus === 'pending' || verificationStatus === 'assigned') && <Clock color="#f97316" size={24} />}
+                    {verificationStatus === 'verified' && <CheckCircle2 color="#16a34a" size={24} />}
+
+                    <View style={{ marginLeft: 12 }}>
+                      <Text style={[styles.statusText,
+                      verificationStatus === 'not_submitted' && { color: '#854d0e' },
+                      (verificationStatus === 'pending' || verificationStatus === 'assigned') && { color: '#9a3412' },
+                      verificationStatus === 'verified' && { color: '#166534' }
+                      ]}>
+                        Status: {
+                          verificationStatus === 'not_submitted' ? 'Pending Action' :
+                            verificationStatus === 'pending' ? 'Verification Requested' :
+                              verificationStatus === 'assigned' ? 'Executive Assigned' : 'Verified'
+                        }
+                      </Text>
+                      <Text style={styles.statusSubtext}>
+                        {verificationStatus === 'verified' ? 'You are a trusted worker.' : 'Complete verification to get more job requests and higher pay.'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* STATE 1: NOT SUBMITTED (FORM ENTRY) */}
+                {verificationStatus === 'not_submitted' && (
+                  <>
+                    <View style={styles.card}>
+                      <Text style={styles.sectionHeader}>🔢 Aadhaar Verification</Text>
+
+                      <View style={styles.inputWrap}>
+                        <Text style={styles.label}>Aadhaar (Last 4 digits only)</Text>
+                        <TextInput
+                          style={[styles.input, { letterSpacing: 5, fontSize: 18, fontWeight: 'bold' }]}
+                          placeholder="• • • •"
+                          keyboardType="numeric"
+                          maxLength={4}
+                          value={aadhaarLastFour}
+                          onChangeText={setAadhaarLastFour}
+                        />
+                        <Text style={styles.helperText}>
+                          For verification only. Do not enter full Aadhaar number.
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity>
+                        <Text style={{ color: '#2563eb', fontSize: 13, fontWeight: '600' }}>OR choose alternate ID</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.consentRow}
+                        onPress={() => setConsentChecked(!consentChecked)}
+                      >
+                        <View style={[styles.checkbox, consentChecked && styles.checkboxActive]}>
+                          {consentChecked && <CheckCircle2 size={14} color="#FFF" />}
+                        </View>
+                        <Text style={styles.consentText}>I agree to identity verification for safety & trust.</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    <View style={styles.card}>
+                      <Text style={styles.sectionHeader}>🛠 Your Skills (Required)</Text>
+
+                      <View style={styles.inputWrap}>
+                        <Text style={styles.label}>Skill Category <Text style={{ color: 'red' }}>*</Text></Text>
+                        <View style={[styles.input, { backgroundColor: '#f8fafc' }]}>
+                          <Text>{selectedCat}</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.inputWrap}>
+                        <Text style={styles.label}>Experience (years) <Text style={{ color: 'red' }}>*</Text></Text>
+                        <TextInput
+                          style={styles.input}
+                          placeholder="e.g. 5"
+                          keyboardType="numeric"
+                          value={experience}
+                          onChangeText={setExperience}
+                        />
+                      </View>
+
+                      <Text style={styles.badgeHint}>“This helps us verify your work quality.”</Text>
+                    </View>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.saveBtn,
+                        (!consentChecked || !experience || aadhaarLastFour.length < 4) && { opacity: 0.5 }
+                      ]}
+                      onPress={() => {
+                        if (consentChecked && experience && aadhaarLastFour.length === 4) {
+                          setVerificationStatus('pending');
+                        } else {
+                          Alert.alert("Missing Info", "Please fill all mandatory fields and give consent.");
+                        }
+                      }}
+                    >
+                      <Shield size={18} color="#FFF" />
+                      <Text style={styles.saveBtnText}>Request Verification</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+
+                {/* STATE 2: VERIFICATION REQUESTED (PENDING) */}
+                {verificationStatus === 'pending' && (
+                  <View>
+                    <View style={styles.card}>
+                      <Text style={styles.timelineTitle}>⏳ Verification in Progress</Text>
+                      <Text style={styles.aboutText}>Our verification executive will visit your location to confirm:</Text>
+                      <View style={{ marginTop: 10 }}>
+                        <Text style={styles.viewDetailText}>• Aadhaar identity ({aadhaarLastFour})</Text>
+                        <Text style={styles.viewDetailText}>• {selectedCat} Skills & previous work</Text>
+                      </View>
+
+                      <View style={styles.timelineContainer}>
+                        <View style={styles.timelineItem}>
+                          <CheckCircle2 size={20} color="#22c55e" />
+                          <Text style={styles.timelineTextActive}>Verification Requested</Text>
+                        </View>
+                        <View style={styles.timelineLine} />
+                        <View style={styles.timelineItem}>
+                          <Clock size={20} color="#94a3b8" />
+                          <Text style={styles.timelineText}>Field verification scheduled</Text>
+                        </View>
+                        <View style={styles.timelineLine} />
+                        <View style={styles.timelineItem}>
+                          <View style={styles.dot} />
+                          <Text style={styles.timelineText}>Certified as Verified Worker</Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    <View style={styles.card}>
+                      <Text style={styles.sectionHeader}>📍 Field Verification</Text>
+                      <Text style={styles.viewDetailText}>Location: {profileData.address}, {profileData.city}</Text>
+                      <Text style={[styles.viewDetailText, { color: '#f97316', fontWeight: 'bold' }]}>Status: Yet to be scheduled</Text>
+                      <Text style={styles.disabledNote}>“Please keep your Aadhaar original and work tools ready.”</Text>
+                    </View>
+
+                    <View style={styles.lockInfo}>
+                      <Shield size={14} color="#64748b" />
+                      <Text style={styles.lockText}>You cannot edit details while verification is in progress.</Text>
+                    </View>
+
+                    {/* Dev Toggles */}
+                    <TouchableOpacity onPress={() => setVerificationStatus('assigned')} style={{ marginTop: 25 }}>
+                      <Text style={{ color: '#2563eb', textAlign: 'center', fontSize: 12 }}>[Dev Mode: Next Step]</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* STATE 3: FIELD VERIFICATION DAY (ASSIGNED) */}
+                {verificationStatus === 'assigned' && (
+                  <View>
+                    <View style={styles.card}>
+                      <Text style={styles.sectionHeader}>👤 Verification Officer</Text>
+                      <View style={styles.row}>
+                        <View style={styles.officerAvatar}><Text style={styles.avatarInitials}>RK</Text></View>
+                        <View style={{ marginLeft: 12 }}>
+                          <Text style={styles.officerName}>Rahul Kumar</Text>
+                          <Text style={styles.officerId}>ID: SKL-0921</Text>
+                          <Text style={styles.visitTime}>Visit Time: Today, 2:00 – 4:00 PM</Text>
+                        </View>
+                      </View>
+                      <View style={styles.securityNote}>
+                        <AlertCircle size={14} color="#b91c1c" />
+                        <Text style={styles.securityNoteText}>Our executive will NEVER ask for money.</Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.card}>
+                      <Text style={styles.sectionHeader}>What Officer Will Check</Text>
+                      <View style={styles.checkItem}><CheckCircle2 size={16} color="#94a3b8" /><Text style={styles.checkText}>Aadhaar matches person</Text></View>
+                      <View style={styles.checkItem}><CheckCircle2 size={16} color="#94a3b8" /><Text style={styles.checkText}>Skill tools present</Text></View>
+                      <View style={styles.checkItem}><CheckCircle2 size={16} color="#94a3b8" /><Text style={styles.checkText}>Work explanation / demo</Text></View>
+                    </View>
+
+                    <TouchableOpacity onPress={() => setVerificationStatus('verified')} style={styles.saveBtn}>
+                      <Text style={styles.saveBtnText}>[Dev Only] Complete Verification</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* STATE 4: SUCCESSFUL VERIFICATION */}
+                {verificationStatus === 'verified' && (
+                  <View>
+                    <View style={styles.card}>
+                      <View style={{ alignItems: 'center', padding: 10 }}>
+                        <View style={styles.verifiedBadgeLarge}>
+                          <Shield size={40} color="#FFF" />
+                        </View>
+                        <Text style={[styles.userName, { marginTop: 10 }]}>Verified Worker</Text>
+                        <View style={[styles.row, { marginTop: 5 }]}>
+                          <CheckCircle2 size={16} color="#16a34a" />
+                          <Text style={{ color: '#16a34a', fontWeight: 'bold', marginLeft: 5 }}>Trusted & Safe</Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    <View style={[styles.card, { backgroundColor: '#f8fafc', borderStyle: 'dashed' }]}>
+                      <Text style={styles.sectionHeader}>🏅 Trust Certification</Text>
+                      <Text style={styles.aboutText}>
+                        Your identity and skills have been verified in person. You are marked as a non-spam, non-fraud trusted worker.
+                      </Text>
+                    </View>
+                  </View>
+                )}
+              </View>
+            )}
+
+            {activeTab === "portfolio" && (
+              <View style={{ paddingBottom: 60 }}>
+                {/* --- PORTFOLIO HEADER --- */}
+                <View style={styles.portfolioHeader}>
+                  <View>
+                    <Text style={styles.sectionHeader}>Project Showcase</Text>
+                    <Text style={styles.portfolioSubtitle}>Visual proof of your expertise</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.addWorkBtn}
+                    onPress={() => setShowUploadModal(true)}
+                  >
+                    <Camera size={18} color="#FFF" />
+                    <Text style={styles.addWorkBtnText}>Post Work</Text>
                   </TouchableOpacity>
                 </View>
-              );
-            })}
-          </View>
-        )}
 
-        {/* --- Reviews Tab --- */}
-        {activeTab === "reviews" && (
-          <View>
-            <View style={styles.reviewSummary}>
-              <Text style={styles.summaryScore}>4.9</Text>
-              <View style={styles.summaryStars}>
-                 {[1,2,3,4,5].map(i => <Star key={i} size={16} color="#fbbf24" fill="#fbbf24" />)}
-                 <Text style={styles.summaryCount}>Based on 128 reviews</Text>
-              </View>
-            </View>
-            {reviews.map(review => (
-              <View key={review.id} style={styles.reviewItem}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.reviewerName}>{review.name}</Text>
-                  <Text style={styles.reviewDateText}>{review.date}</Text>
+                {/* --- UPLOAD MODAL (OVERLAY) --- */}
+                {showUploadModal && (
+                  <View style={styles.modalOverlay}>
+                    <View style={styles.uploadCard}>
+                      <View style={styles.modalHeader}>
+                        <Text style={styles.modalTitle}>New Project</Text>
+                        <TouchableOpacity onPress={() => setShowUploadModal(false)}><X size={24} color="#64748b" /></TouchableOpacity>
+                      </View>
+
+                      <ScrollView style={{ maxHeight: 400 }}>
+                        {/* Image Pickers */}
+                        <View style={styles.row}>
+                          <TouchableOpacity style={styles.imagePlaceholderLarge}>
+                            <Upload size={24} color="#94a3b8" />
+                            <Text style={styles.uploadLabel}>Main Image</Text>
+                          </TouchableOpacity>
+                          {newProject.isBeforeAfter && (
+                            <TouchableOpacity style={[styles.imagePlaceholderLarge, { backgroundColor: '#fef2f2' }]}>
+                              <Upload size={24} color="#ef4444" />
+                              <Text style={[styles.uploadLabel, { color: '#ef4444' }]}>Before Photo</Text>
+                            </TouchableOpacity>
+                          )}
+                        </View>
+
+                        <View style={[styles.row, { marginTop: 15, justifyContent: 'space-between' }]}>
+                          <Text style={styles.label}>Is this a Before/After project?</Text>
+                          <Switch
+                            value={newProject.isBeforeAfter}
+                            onValueChange={(v) => setNewProject({ ...newProject, isBeforeAfter: v })}
+                          />
+                        </View>
+
+                        <Text style={styles.label}>Project Title</Text>
+                        <TextInput
+                          style={styles.input}
+                          placeholder="e.g. Kitchen Sink Leak Fixed"
+                          onChangeText={(t) => setNewProject({ ...newProject, title: t })}
+                        />
+
+                        <Text style={[styles.label, { marginTop: 12 }]}>Short Description</Text>
+                        <TextInput
+                          style={[styles.input, styles.textArea]}
+                          multiline
+                          placeholder="Explain what you did..."
+                          onChangeText={(t) => setNewProject({ ...newProject, description: t })}
+                        />
+                      </ScrollView>
+
+                      <TouchableOpacity
+                        style={[styles.saveBtn, { marginTop: 20 }]}
+                        onPress={() => {
+                          Alert.alert("Success", "Project added to your public portfolio!");
+                          setShowUploadModal(false);
+                        }}
+                      >
+                        <CheckCircle2 size={18} color="#FFF" />
+                        <Text style={styles.saveBtnText}>Publish to Profile</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                {/* --- DYNAMIC PORTFOLIO LIST --- */}
+                {/* Featured Before/After Card */}
+                <View style={styles.card}>
+                  <View style={styles.verifiedTag}>
+                    <CheckCircle2 size={12} color="#16a34a" />
+                    <Text style={styles.verifiedTagText}>VERIFIED JOB</Text>
+                  </View>
+                  <View style={styles.row}>
+                    <View style={{ flex: 1, marginRight: 4 }}>
+                      <Image source={{ uri: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400' }} style={styles.portfolioMainImg} />
+                      <View style={styles.afterLabel}><Text style={styles.afterLabelText}>BEFORE</Text></View>
+                    </View>
+                    <View style={{ flex: 1, marginLeft: 4 }}>
+                      <Image source={{ uri: 'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?w=400' }} style={styles.portfolioMainImg} />
+                      <View style={[styles.afterLabel, { backgroundColor: '#22c55e' }]}><Text style={styles.afterLabelText}>AFTER</Text></View>
+                    </View>
+                  </View>
+                  <Text style={[styles.projectTitle, { marginTop: 12 }]}>Luxury Bathroom Restoration</Text>
+                  <Text style={styles.aboutText}>Complete plumbing overhaul and tile polishing for a residential villa.</Text>
                 </View>
-                <View style={styles.starsRow}>
-                   {[...Array(5)].map((_, i) => <Star key={i} size={12} color={i < review.rating ? "#fbbf24" : "#e2e8f0"} fill={i < review.rating ? "#fbbf24" : "none"} />)}
-                </View>
-                <Text style={styles.reviewCommentText}>{review.comment}</Text>
-              </View>
-            ))}
-          </View>
-        )}
 
-        {/* --- Portfolio Tab --- */}
-        {activeTab === "portfolio" && (
-          <View style={styles.portfolioGrid}>
-            {portfolio.map(item => (
-              <View key={item.id} style={styles.portfolioCard}>
-                <View style={styles.imagePlaceholder}>
-                  <Briefcase size={32} color="#cbd5e1" />
-                  <TouchableOpacity style={styles.deletePhoto}><Trash2 size={16} color="#ef4444" /></TouchableOpacity>
-                </View>
-                <View style={styles.portfolioMeta}>
-                  <Text style={styles.portfolioTitle}>{item.title}</Text>
-                  <Text style={styles.portfolioCategory}>{item.category}</Text>
+                {/* Instagram Grid Style for other works */}
+                <Text style={[styles.sectionHeader, { marginTop: 10 }]}>Recent Works</Text>
+                <View style={styles.instaGrid}>
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <TouchableOpacity key={i} style={styles.gridItem}>
+                      <Image source={{ uri: `https://picsum.photos/200/200?random=${i}` }} style={styles.gridImage} />
+                      <View style={styles.gridStats}>
+                        <Star size={10} color="#FFF" fill="#FFF" />
+                        <Text style={styles.gridStatsText}>4.9</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
                 </View>
               </View>
-            ))}
-            <TouchableOpacity style={styles.addPortfolioCard}>
-              <Plus size={24} color="#2563eb" />
-              <Text style={styles.addPortfolioText}>Add Project</Text>
-            </TouchableOpacity>
+            )}
           </View>
-        )}
-
-        {/* --- Settings Tab --- */}
-        {activeTab === "settings" && (
-          <View>
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Notifications</Text>
-              <View style={styles.settingRow}>
-                <Text>Push Notifications</Text>
-                <Switch value={notifications.push} onValueChange={(v) => setNotifications({...notifications, push: v})} />
-              </View>
-              <View style={styles.settingRow}>
-                <Text>Email Updates</Text>
-                <Switch value={notifications.email} onValueChange={(v) => setNotifications({...notifications, email: v})} />
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.dangerAction} onPress={() => setShowSignOut(true)}>
-              <Text style={styles.dangerActionText}>Sign Out</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.dangerAction}>
-              <Text style={[styles.dangerActionText, { color: '#ef4444' }]}>Delete Account</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Sign Out Modal */}
-      <Modal visible={showSignOut} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Sign Out?</Text>
-            <Text style={styles.modalSub}>Are you sure you want to log out of your account?</Text>
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.modalCancel} onPress={() => setShowSignOut(false)}>
-                <Text>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.modalConfirm} onPress={() => Alert.alert("Logged Out")}>
-                <Text style={{ color: '#fff', fontWeight: 'bold' }}>Sign Out</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-    </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  header: { paddingHorizontal: 20, paddingTop: 60, paddingBottom: 25, backgroundColor: "#f8fafc" },
-  profileInfoRow: { flexDirection: "row", alignItems: "center" },
-  avatarContainer: { position: "relative" },
-  avatarPlaceholder: { width: 85, height: 85, borderRadius: 45, backgroundColor: "#2563eb", justifyContent: "center", alignItems: "center" },
-  avatarText: { color: "#fff", fontSize: 28, fontWeight: "bold" },
-  cameraFab: { position: "absolute", bottom: 0, right: 0, backgroundColor: "#1e293b", padding: 8, borderRadius: 20, borderWidth: 2, borderColor: "#fff" },
-  headerText: { marginLeft: 20, flex: 1 },
-  userName: { fontSize: 24, fontWeight: "bold", color: "#1e293b" },
-  locationRow: { flexDirection: "row", alignItems: "center", marginTop: 4, gap: 4 },
-  locationText: { color: "#64748b", fontSize: 14 },
-  ratingBadge: { flexDirection: "row", alignItems: "center", marginTop: 8, gap: 6 },
-  ratingText: { fontSize: 14, fontWeight: "600", color: "#475569" },
+  container: { flex: 1, backgroundColor: "#f8fafc" },
+  scrollContent: { paddingVertical: 20 },
+  viewHeader: { padding: 30, backgroundColor: '#FFF', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
+  avatarCircleLarge: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#dbeafe', justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
+  editFloatingBtn: { position: 'absolute', top: 20, right: 20, padding: 8, backgroundColor: '#eff6ff', borderRadius: 20 },
+  headerSection: { padding: 16, backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center' },
+  avatarCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#dbeafe', justifyContent: 'center', alignItems: 'center' },
+  avatarInitials: { fontSize: 20, fontWeight: 'bold', color: '#2563eb' },
+  headerInfo: { marginLeft: 16, flex: 1 },
+  userName: { fontSize: 22, fontWeight: 'bold', color: '#1e293b', flexDirection: 'row', alignItems: 'center' },
+  userSubTitle: { color: '#64748b', fontSize: 14 },
+  tabContainer: { backgroundColor: '#FFF', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
+  tabsScroll: { paddingHorizontal: 16 },
+  tabButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 25, marginRight: 10, backgroundColor: '#f1f5f9' },
+  tabButtonActive: { backgroundColor: '#eff6ff', borderWidth: 1, borderColor: '#bfdbfe' },
+  tabText: { marginLeft: 8, fontSize: 13, color: '#64748b', fontWeight: '600' },
+  tabTextActive: { color: '#2563eb' },
+  tabContent: { padding: 16 },
+  card: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: '#e2e8f0' },
+  sectionHeader: { fontSize: 16, fontWeight: '700', color: '#1e293b', marginBottom: 12 },
+  skillsRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 10 },
+  skillBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eff6ff', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, marginRight: 8, marginBottom: 8, borderWidth: 1, borderColor: '#dbeafe' },
+  skillText: { fontSize: 13, color: '#2563eb', fontWeight: '600', marginRight: 6 },
+  viewSkillBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4, // Adjusted back down since View won't clip now
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  viewSkillText: {
+    fontSize: 14,
+    color: '#475569',
+    includeFontPadding: false,
+  },
+  searchBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 10, paddingHorizontal: 12, height: 45, backgroundColor: '#f8fafc' },
+  searchInput: { flex: 1, fontSize: 14, marginLeft: 8 },
+  dropdownListContainer: { marginTop: 5, borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 10, backgroundColor: '#FFF', height: 150, elevation: 5 },
+  dropdownItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
+  saveBtn: { backgroundColor: '#2563eb', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', padding: 16, borderRadius: 12, gap: 10 },
+  saveBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 16 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  inputWrap: { marginBottom: 16 },
+  label: { fontSize: 13, fontWeight: '600', color: '#475569', marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 8, padding: 10, color: '#1e293b', justifyContent: 'center' },
+  textArea: { height: 80, textAlignVertical: 'top' },
+  gpsBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eff6ff', padding: 6, borderRadius: 8 },
+  gpsBtnText: { color: '#2563eb', fontSize: 12, fontWeight: 'bold', marginLeft: 4 },
+  innerIcon: { position: 'absolute', left: 12, top: 12, zIndex: 1 },
+  inputIconRow: { position: 'relative' },
+  availStatusBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', padding: 10, borderRadius: 10, marginBottom: 12 },
+  greenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#22c55e', marginRight: 8 },
+  availText: { fontWeight: '600', color: '#1e293b' },
+  daysRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 16 },
+  dayBox: { flex: 1, height: 36, borderRadius: 6, borderWidth: 1, borderColor: '#e2e8f0', justifyContent: 'center', alignItems: 'center', minWidth: 40 },
+  dayBoxActive: { backgroundColor: '#2563eb', borderColor: '#2563eb' },
+  dayText: { fontSize: 12, fontWeight: '600', color: '#475569' },
+  dayTextActive: { color: '#FFF' },
+  timeInputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 8, paddingHorizontal: 10, height: 40 },
+  timeInput: { flex: 1, fontSize: 14, color: '#1e293b' },
+  viewDetailText: { fontSize: 14, color: '#475569', marginBottom: 4 },
+  aboutText: { fontSize: 14, color: '#475569', lineHeight: 20 },
 
-  tabWrapper: { borderBottomWidth: 1, borderBottomColor: "#e2e8f0" },
-  tabBar: { paddingHorizontal: 15 },
-  tabItem: { flexDirection: "row", alignItems: "center", paddingVertical: 15, paddingHorizontal: 15, gap: 8, borderBottomWidth: 2, borderBottomColor: "transparent" },
-  activeTabItem: { borderBottomColor: "#2563eb" },
-  tabLabel: { fontSize: 14, fontWeight: "500", color: "#64748b" },
-  activeTabLabel: { color: "#2563eb", fontWeight: "700" },
+  // --- VERIFICATION SPECIFIC STYLES ---
+  statusCard: { borderLeftWidth: 6 },
+  statusText: { fontSize: 15, fontWeight: 'bold' },
+  statusSubtext: { fontSize: 12, color: '#64748b', marginTop: 2 },
+  uploadBox: { flex: 1, height: 80, backgroundColor: '#f1f5f9', borderRadius: 10, borderStyle: 'dashed', borderWidth: 1, borderColor: '#cbd5e1', justifyContent: 'center', alignItems: 'center' },
+  uploadText: { fontSize: 11, color: '#64748b', marginTop: 4 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', marginTop: 15 },
+  checkbox: { width: 20, height: 20, borderRadius: 4, borderWidth: 1, borderColor: '#cbd5e1', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
+  checkboxActive: { backgroundColor: '#2563eb', borderColor: '#2563eb' },
+  consentText: { fontSize: 13, color: '#475569' },
+  maskContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f0fdf4', padding: 8, borderRadius: 6, marginTop: 12 },
+  maskText: { fontSize: 12, color: '#166534', marginLeft: 6 },
+  badgeHint: { fontSize: 12, fontStyle: 'italic', color: '#64748b', marginTop: 8 },
+  timelineTitle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b', marginBottom: 8 },
+  timelineContainer: { marginTop: 20, paddingLeft: 10 },
+  timelineItem: { flexDirection: 'row', alignItems: 'center' },
+  timelineTextActive: { marginLeft: 12, color: '#1e293b', fontWeight: 'bold' },
+  timelineText: { marginLeft: 12, color: '#94a3b8' },
+  timelineLine: { width: 2, height: 20, backgroundColor: '#e2e8f0', marginLeft: 9 },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#e2e8f0', marginLeft: 5 },
+  disabledNote: { fontSize: 12, color: '#94a3b8', marginTop: 10 },
+  lockInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  lockText: { fontSize: 12, color: '#64748b', marginLeft: 6 },
+  officerAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#fef3c7', justifyContent: 'center', alignItems: 'center' },
+  officerName: { fontSize: 16, fontWeight: 'bold', color: '#1e293b' },
+  officerId: { fontSize: 12, color: '#64748b' },
+  visitTime: { fontSize: 13, color: '#f97316', fontWeight: '600' },
+  securityNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fef2f2', padding: 8, borderRadius: 8, marginTop: 15 },
+  securityNoteText: { fontSize: 11, color: '#b91c1c', marginLeft: 6, fontWeight: '600' },
+  checkItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  checkText: { marginLeft: 10, color: '#475569', fontSize: 14 },
+  verifiedBadgeLarge: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#22c55e', justifyContent: 'center', alignItems: 'center' },
+  helperText: {
+    fontSize: 11,
+    color: '#64748b',
+    marginTop: 6,
+  },
 
-  scrollContent: { padding: 20, paddingBottom: 100 },
-  sectionCard: { backgroundColor: "#fff", padding: 16, borderRadius: 12, borderWidth: 1, borderColor: "#f1f5f9", marginBottom: 16, elevation: 1 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1e293b", marginBottom: 12 },
-  bioInput: { backgroundColor: "#f8fafc", padding: 12, borderRadius: 8, fontSize: 14, color: "#475569", textAlignVertical: "top", minHeight: 80 },
-  
-  skillCloud: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  skillTag: { flexDirection: "row", alignItems: "center", backgroundColor: "#f1f5f9", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, gap: 8 },
-  skillTagText: { fontSize: 13, color: "#475569", fontWeight: "500" },
-
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  daysContainer: { flexDirection: "row", justifyContent: "space-between", marginTop: 15 },
-  dayToggle: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#f1f5f9", justifyContent: "center", alignItems: "center" },
-  dayToggleActive: { backgroundColor: "#2563eb" },
-  dayToggleText: { fontSize: 12, color: "#64748b" },
-  dayToggleTextActive: { color: "#fff", fontWeight: "bold" },
-
-  saveButton: { backgroundColor: "#2563eb", flexDirection: "row", height: 55, borderRadius: 12, justifyContent: "center", alignItems: "center", gap: 10, marginTop: 10 },
-  saveButtonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-
-  docCard: { padding: 16, borderRadius: 12, borderWidth: 1, borderColor: "#e2e8f0", marginBottom: 12 },
-  docName: { fontSize: 15, fontWeight: "600" },
-  docDate: { fontSize: 12, color: "#94a3b8" },
-  statusTag: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, gap: 4 },
-  statusTagText: { fontSize: 11, fontWeight: "bold", textTransform: "uppercase" },
-  rejectNote: { color: "#ef4444", fontSize: 12, marginTop: 8, fontStyle: "italic" },
-  uploadTrigger: { flexDirection: "row", alignItems: "center", marginTop: 12, gap: 6 },
-  uploadTriggerText: { color: "#2563eb", fontSize: 13, fontWeight: "600" },
-
-  reviewSummary: { alignItems: "center", paddingVertical: 20, backgroundColor: "#f8fafc", borderRadius: 12, marginBottom: 20 },
-  summaryScore: { fontSize: 36, fontWeight: "800", color: "#1e293b" },
-  summaryStars: { alignItems: "center", gap: 4 },
-  summaryCount: { fontSize: 12, color: "#64748b", marginTop: 4 },
-  reviewItem: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#f1f5f9" },
-  reviewerName: { fontWeight: "700", color: "#1e293b" },
-  reviewDateText: { fontSize: 12, color: "#94a3b8" },
-  starsRow: { flexDirection: "row", marginVertical: 6, gap: 2 },
-  reviewCommentText: { color: "#475569", lineHeight: 20 },
-
-  portfolioGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
-  portfolioCard: { width: (width - 50) / 2, backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#e2e8f0", marginBottom: 15, overflow: "hidden" },
-  imagePlaceholder: { height: 120, backgroundColor: "#f1f5f9", justifyContent: "center", alignItems: "center" },
-  deletePhoto: { position: "absolute", top: 8, right: 8, backgroundColor: "#fff", padding: 4, borderRadius: 4 },
-  portfolioMeta: { padding: 10 },
-  portfolioTitle: { fontSize: 14, fontWeight: "600" },
-  portfolioCategory: { fontSize: 12, color: "#94a3b8" },
-  addPortfolioCard: { width: (width - 50) / 2, height: 180, borderRadius: 12, borderStyle: "dashed", borderWidth: 2, borderColor: "#cbd5e1", justifyContent: "center", alignItems: "center", gap: 8 },
-  addPortfolioText: { color: "#2563eb", fontWeight: "600" },
-
-  settingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#f1f5f9" },
-  dangerAction: { paddingVertical: 15, alignItems: "center", marginTop: 10, borderRadius: 12, borderWidth: 1, borderColor: "#e2e8f0" },
-  dangerActionText: { fontWeight: "600", color: "#2563eb" },
-
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: 20 },
-  modalContent: { backgroundColor: "#fff", borderRadius: 16, padding: 25 },
-  modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 10 },
-  modalSub: { color: "#64748b", marginBottom: 25 },
-  modalActions: { flexDirection: "row", justifyContent: "flex-end", gap: 15 },
-  modalCancel: { padding: 10 },
-  modalConfirm: { backgroundColor: "#ef4444", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
+  instaGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  gridItem: {
+    width: (width - 40) / 3, // Perfect 3-column split
+    aspectRatio: 1, padding: 4
+  },
+  gridImage: { flex: 1, borderRadius: 8 },
+  gridOverlay: {
+    position: 'absolute', bottom: 8, left: 8,
+    backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 4, borderRadius: 4
+  },
+  gridCategory: { color: '#FFF', fontSize: 9, fontWeight: 'bold' },
+  // --- NEW PORTFOLIO & MODAL STYLES ---
+  portfolioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
+  portfolioSubtitle: { fontSize: 12, color: '#64748b', marginTop: -8, marginBottom: 10 },
+  modalOverlay: {
+    position: 'absolute', top: -100, left: -20, right: -20, bottom: -500,
+    backgroundColor: 'rgba(15, 23, 42, 0.8)', zIndex: 9999, justifyContent: 'center', padding: 20
+  },
+  uploadCard: { backgroundColor: '#FFF', borderRadius: 24, padding: 20, elevation: 20, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#1e293b' },
+  imagePlaceholderLarge: { flex: 1, height: 120, backgroundColor: '#f1f5f9', borderRadius: 12, borderStyle: 'dashed', borderWidth: 2, borderColor: '#cbd5e1', justifyContent: 'center', alignItems: 'center' },
+  uploadLabel: { fontSize: 12, color: '#64748b', fontWeight: 'bold', marginTop: 8 },
+  verifiedTag: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#f0fdf4',
+    alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4,
+    borderRadius: 6, marginBottom: 10
+  },
+  verifiedTagText: { fontSize: 10, fontWeight: 'bold', color: '#16a34a', marginLeft: 4 },
+  portfolioMainImg: { height: 150, borderRadius: 12, backgroundColor: '#e2e8f0' },
+  afterLabel: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  afterLabelText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
+  projectTitle: { fontSize: 16, fontWeight: 'bold', color: '#1e293b' },
+  // instaGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  // gridItem: { width: (width - 40) / 3, aspectRatio: 1, padding: 4 },
+  // gridImage: { flex: 1, borderRadius: 12 },
+  gridStats: { position: 'absolute', bottom: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.5)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10 },
+  gridStatsText: { color: '#FFF', fontSize: 10, fontWeight: 'bold', marginLeft: 3 },
+  addWorkBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#2563eb', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, elevation: 4 },
+  addWorkBtnText: { color: '#FFF', fontSize: 14, fontWeight: 'bold', marginLeft: 6 },
 });
-
-export default ProfileScreen;
