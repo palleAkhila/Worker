@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   fill: {
     height: "100%",
-    backgroundColor: "#4f46e5", // primary
+    backgroundColor: "#3b82f6", // primary
     borderRadius: 999,
   },
 })
