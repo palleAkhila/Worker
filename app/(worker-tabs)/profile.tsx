@@ -33,7 +33,10 @@ import {
   AlertCircle,
   FileText,
   Camera,
+  LogOut,
 } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get("window");
 
@@ -80,7 +83,8 @@ const reviewsData = [
 ];
 
 
-export default function ProfilePage() {
+export default function ProfilePage({ navigation }: any) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(true);
   const [activeTab, setActiveTab] = useState("profile");
 
@@ -136,6 +140,37 @@ export default function ProfilePage() {
   const [aadhaarLastFour, setAadhaarLastFour] = useState("");
   const [experience, setExperience] = useState("");
   const [selectedCat, setSelectedCat] = useState("Plumber");
+
+  const handleLogout = async () => {
+    Alert.alert(
+      "Logout",
+      "Are you sure you want to logout?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              // 1. We keep 'is_verified_worker' so they skip OTP later.
+              // 2. We only clear temporary session data (like user name/email) if you use a store.
+              // 3. Redirect to login. 
+              // Note: Using absolute path /auth/login is safer in Expo Router.
+              router.replace("/auth/login");
+            } catch (error) {
+              console.error("Logout Error:", error);
+            }
+          }
+        }
+      ]
+    );
+  };
+  const handleCompleteVerification = async () => {
+    setVerificationStatus('verified');
+    // Save to local storage so Login screen knows to skip OTP
+    await AsyncStorage.setItem('is_verified_worker', 'true');
+    Alert.alert("Verified!", "You are now a verified worker. Next time you login, OTP will be skipped.");
+  };
 
   const handleSave = () => setIsEditing(false);
 
@@ -199,6 +234,10 @@ export default function ProfilePage() {
             <Text style={styles.viewDetailText}>Days: {workingDays.join(", ")}</Text>
             <Text style={styles.viewDetailText}>Time: {profileData.startTime} - {profileData.endTime}</Text>
           </View>
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+            <LogOut size={18} color="#ef4444" />
+            <Text style={styles.logoutBtnText}>Logout</Text>
+          </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
     );
@@ -442,6 +481,10 @@ export default function ProfilePage() {
                     </View>
                   </View>
                 </View>
+                <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+                  <LogOut size={18} color="#ef4444" />
+                  <Text style={styles.logoutBtnText}>Logout Session</Text>
+                </TouchableOpacity>
 
                 {/* STATE 1: NOT SUBMITTED (FORM ENTRY) */}
                 {verificationStatus === 'not_submitted' && (
@@ -1065,5 +1108,23 @@ const styles = StyleSheet.create({
 
   textBusy: {
     color: "#991b1b",
+  },
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+    marginBottom: 30,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#fee2e2',
+    backgroundColor: '#fff',
+    gap: 8,
+  },
+  logoutBtnText: {
+    color: '#ef4444',
+    fontSize: 16,
+    fontWeight: 'bold',
   }
 });

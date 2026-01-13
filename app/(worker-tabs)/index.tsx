@@ -7,20 +7,49 @@ import {
   TouchableOpacity,
   Platform,
   Switch,
+  Modal,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { ProgressBar } from "@/components/dashboard/progress-bar";
+import { useAppStore } from "@/lib/store";
+import LocationScreen from "@/components/screens/location-screen";
 
 export default function DashboardScreen() {
   const router = useRouter();
   const [isAvailable, setIsAvailable] = useState(true);
+  const [isLocationModalVisible, setIsLocationModalVisible] = useState(false);
+
+  // Access the real-time location from your global store
+  const { currentLocation } = useAppStore();
 
   return (
     <ScrollView
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
+      {/* 1. Real-Time Location Bar */}
+      <View style={styles.locationHeader}>
+        <View style={styles.locationRow}>
+          <Feather name="map-pin" size={16} color="#3b82f6" />
+          <Text style={styles.locationText} numberOfLines={1}>
+            {currentLocation?.address || "Set work location..."}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={() => setIsLocationModalVisible(true)}>
+          <Text style={styles.changeText}>Change</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 2. Location Selection Modal */}
+      <Modal
+        visible={isLocationModalVisible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <LocationScreen onLocationSelected={() => setIsLocationModalVisible(false)} />
+      </Modal>
+
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Welcome back, John!</Text>
@@ -79,6 +108,7 @@ export default function DashboardScreen() {
             style={[
               styles.statusText,
               { color: isAvailable ? "#065f46" : "#4b5563" },
+
             ]}
           >
             {isAvailable ? "Available Today" : "Not Available"}
@@ -114,9 +144,8 @@ export default function DashboardScreen() {
         </View>
         <View style={styles.buttonGroup}>
           <TouchableOpacity style={styles.secondaryButton}>
-  
-  <Text style={styles.secondaryButtonText}>Decline</Text>
-</TouchableOpacity>
+            <Text style={styles.secondaryButtonText}>Decline</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity style={styles.acceptButton}>
             <Text style={styles.acceptText}>Accept</Text>
@@ -195,7 +224,6 @@ export default function DashboardScreen() {
           <Text style={styles.primaryActionText}>View Earnings Details</Text>
           <Feather name="chevron-right" size={18} color="#fff" />
         </TouchableOpacity>
-
       </View>
 
       {/* Portfolio */}
@@ -204,7 +232,6 @@ export default function DashboardScreen() {
           <Feather name="camera" size={18} color="#fff" />
           <Text style={styles.primaryActionText}>Add Work Photos</Text>
         </TouchableOpacity>
-
       </View>
     </ScrollView>
   );
@@ -215,6 +242,37 @@ const styles = StyleSheet.create({
   header: { marginBottom: 4 },
   title: { fontSize: 22, fontWeight: "700", color: "#111827" },
   subtitle: { fontSize: 14, color: "#6b7280", marginTop: 4 },
+
+  // Location Header Styles
+  locationHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 0,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flex: 1,
+  },
+  locationText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  changeText: {
+    fontSize: 12,
+    color: "#3b82f6",
+    fontWeight: "700",
+    marginLeft: 10,
+  },
+
   profileCard: { backgroundColor: "#eff6ff", borderRadius: 16, padding: 16, gap: 12 },
   cardTitle: { fontSize: 15, fontWeight: "600", color: "#1f2937" },
   primaryText: { color: "#3b82f6", fontWeight: "700" },
@@ -235,9 +293,7 @@ const styles = StyleSheet.create({
   urgencyText: { fontSize: 13, color: "#d97706", fontWeight: "600" },
   priceText: { fontSize: 22, fontWeight: "800", color: "#111827" },
   buttonGroup: { flexDirection: "row", gap: 10, marginTop: 12 },
-  declineButton: { flex: 1, padding: 12, borderRadius: 10, backgroundColor: "#f3f4f6", alignItems: "center", borderWidth: 1, borderColor: "#d1d5db" },
   acceptButton: { flex: 1, padding: 12, borderRadius: 10, backgroundColor: "#3b82f6", alignItems: "center" },
-  declineText: { fontWeight: "600", color: "#6b7280" },
   acceptText: { fontWeight: "600", color: "#fff" },
   ongoingContainer: { backgroundColor: "#ecf2ff", padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#dbeafe" },
   activeJobInner: { backgroundColor: "#fff", padding: 14, borderRadius: 12, marginTop: 12 },
@@ -257,8 +313,6 @@ const styles = StyleSheet.create({
   earningsGrid: { flexDirection: "row", gap: 12, marginVertical: 16 },
   earningBox: { flex: 1, backgroundColor: "#f9fafb", padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#f3f4f6" },
   earningAmount: { fontSize: 20, fontWeight: "800", color: "#111827", marginTop: 4 },
-  darkButton: { backgroundColor: "#1e293b", flexDirection: "row", justifyContent: "center", alignItems: "center", padding: 14, borderRadius: 12, gap: 8 },
-  darkButtonText: { color: "#fff", fontWeight: "700" },
   mutedSmall: { fontSize: 12, color: "#9ca3af", fontWeight: "400" },
   primaryActionButton: {
     backgroundColor: "#3b82f6",
@@ -269,27 +323,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-
-  primaryActionText: {
-    color: "#fff",
-    fontWeight: "700",
-  },
+  primaryActionText: { color: "#fff", fontWeight: "700" },
   secondaryButton: {
-    flex:1,
-  backgroundColor: "#e5e7eb",
-  paddingVertical: 12,
-  paddingHorizontal: 16,
-  borderRadius: 10,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 6,
-},
-
-secondaryButtonText: {
-  color: "#111827",
-  fontWeight: "600",
-},
-
-
+    flex: 1,
+    backgroundColor: "#e5e7eb",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  secondaryButtonText: { color: "#111827", fontWeight: "600" },
 });

@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -7,17 +5,17 @@ import { Colors } from "@/constants/Colors"
 import { useAppStore } from "@/lib/store"
 import { Ionicons } from "@expo/vector-icons"
 import * as Location from "expo-location"
+import { useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, Alert, Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { ActivityIndicator, Alert, Animated, StyleSheet, Text, TouchableOpacity, View, Linking } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface LocationScreenProps {
-    onLocationSelected: () => void
-    onManualEntry: () => void
-    onSkip?: () => void
+    onLocationSelected: () => void;
 }
 
-export default function LocationScreen({ onLocationSelected, onManualEntry }: LocationScreenProps) {
+export default function LocationScreen({ onLocationSelected }: LocationScreenProps) {
+    const router = useRouter();
     const [isDetecting, setIsDetecting] = useState(false)
     const pulseAnim = useRef(new Animated.Value(1)).current
     const { savedAddresses, setCurrentLocation } = useAppStore()
@@ -41,14 +39,29 @@ export default function LocationScreen({ onLocationSelected, onManualEntry }: Lo
     const handleDetectLocation = async () => {
         setIsDetecting(true)
         try {
-            const { status } = await Location.requestForegroundPermissionsAsync()
+            // 1. Request Permission (This triggers the system "Allow access" popup)
+            const { status, canAskAgain } = await Location.requestForegroundPermissionsAsync()
+
             if (status !== "granted") {
-                Alert.alert("Permission Denied", "Location access is needed to find services near you.")
                 setIsDetecting(false)
+                if (!canAskAgain) {
+                    Alert.alert(
+                        "Permission Required",
+                        "Location access is permanently denied. Please enable it in Settings.",
+                        [{ text: "Cancel" }, { text: "Settings", onPress: () => Linking.openSettings() }]
+                    );
+                } else {
+                    Alert.alert("Permission Denied", "We need location to show local jobs.");
+                }
                 return
             }
 
-            const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
+            // 2. Get Real Position (High Accuracy)
+            const location = await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.High
+            })
+
+            // 3. Reverse Geocode (Get Address from Coordinates)
             const [addressResult] = await Location.reverseGeocodeAsync({
                 latitude: location.coords.latitude,
                 longitude: location.coords.longitude,
@@ -56,19 +69,23 @@ export default function LocationScreen({ onLocationSelected, onManualEntry }: Lo
 
             if (addressResult) {
                 const formattedAddress = [
+                    addressResult.streetNumber,
                     addressResult.street,
                     addressResult.district,
                     addressResult.city,
                 ].filter(Boolean).join(", ")
 
+                // 4. Update Global Store
                 setCurrentLocation({
                     address: formattedAddress || "Current Location",
                     coordinates: { lat: location.coords.latitude, lng: location.coords.longitude },
                 })
+
+                // 5. Success - Notify parent to close modal
                 onLocationSelected()
             }
         } catch (error) {
-            Alert.alert("Error", "Could not fetch location. Please try manual entry.")
+            Alert.alert("Error", "Could not fetch location. Ensure GPS is enabled.")
         } finally {
             setIsDetecting(false)
         }
@@ -106,13 +123,18 @@ export default function LocationScreen({ onLocationSelected, onManualEntry }: Lo
                     <View style={styles.dividerLine} />
                 </View>
 
-                <Button title="Enter location manually" onPress={onManualEntry} variant="outline" style={styles.manualButton} />
+                <Button
+                    title="Enter location manually"
+                    onPress={() => router.push("/manual-location")}
+                    variant="outline"
+                    style={styles.manualButton}
+                />
 
                 {savedAddresses?.length > 0 && (
                     <View style={styles.savedSection}>
                         <Text style={styles.savedTitle}>Saved Addresses</Text>
-                        {savedAddresses.map((addr) => (
-                            <TouchableOpacity key={addr.id} style={styles.savedAddress} onPress={() => onLocationSelected()}>
+                        {savedAddresses.map((addr: any) => (
+                            <TouchableOpacity key={addr.id} style={styles.savedAddress} onPress={onLocationSelected}>
                                 <Ionicons name={addr.type === "home" ? "home" : "location"} size={20} color={Colors.primary} />
                                 <View style={styles.savedAddressContent}>
                                     <Text style={styles.savedAddressType}>{addr.type}</Text>
@@ -151,4 +173,4 @@ const styles = StyleSheet.create({
     savedAddressContent: { marginLeft: 12, flex: 1 },
     savedAddressType: { fontWeight: "600", textTransform: "capitalize" },
     savedAddressText: { color: "#666", fontSize: 13 },
-})
+});
