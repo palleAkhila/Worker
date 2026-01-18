@@ -52,6 +52,7 @@ interface AppState {
         phone: string
         name?: string
         email?: string
+        role ?: string
     } | null
     currentLocation: {
         address: string
